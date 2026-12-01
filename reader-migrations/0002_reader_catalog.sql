@@ -9,3 +9,4 @@ INSERT INTO reader_books(slug,episode,title,subtitle,category,page_count,publish
 CREATE TABLE reader_progress (member_id TEXT NOT NULL REFERENCES reader_members(id), book_slug TEXT NOT NULL REFERENCES reader_books(slug), page INTEGER NOT NULL CHECK(page BETWEEN 1 AND 100), updated_at INTEGER NOT NULL DEFAULT (unixepoch()), PRIMARY KEY(member_id,book_slug));
 CREATE INDEX reader_member_email ON reader_members(email);
 CREATE INDEX reader_sessions_expires ON reader_sessions(expires_at);
+CREATE TABLE reader_rate_limits (member_id TEXT NOT NULL, scope TEXT NOT NULL, window_id INTEGER NOT NULL, hits INTEGER NOT NULL, PRIMARY KEY(member_id,scope,window_id));

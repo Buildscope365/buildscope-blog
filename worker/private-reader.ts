@@ -40,6 +40,11 @@ async function session(r:Request,e:ReaderEnv,email:string):Promise<Member|null>{
  const now=Math.floor(Date.now()/1000);
  const m=await e.READER_DB!.prepare('SELECT m.* FROM reader_sessions s JOIN reader_members m ON s.member_id=m.id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND m.email=? COLLATE NOCASE AND m.active=1 AND m.starts_at<=? AND m.access_until>?').bind(await hash(token),now,email,now,now).first<Member>();return m??null;
 }
+async function allowRequest(e:ReaderEnv,id:string,scope:string,limit:number):Promise<boolean>{
+ const windowId=Math.floor(Date.now()/60000);
+ const hit=await e.READER_DB!.prepare('INSERT INTO reader_rate_limits(member_id,scope,window_id,hits) VALUES(?,?,?,1) ON CONFLICT(member_id,scope,window_id) DO UPDATE SET hits=hits+1 WHERE hits<? RETURNING hits').bind(id,scope,windowId,limit).first();
+ return !!hit;
+}
 async function entitled(e:ReaderEnv,m:Member,slug:string){return !!await e.READER_DB!.prepare('SELECT 1 FROM reader_entitlements WHERE member_id=? AND book_slug=?').bind(m.id,slug).first();}
 function escape(s:string){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));}
 const shell=(title:string,body:string)=>`<!doctype html><html lang="zh-Hant-HK"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)} | BuildScope</title><style>body{margin:0;background:#f3f5f8;color:#082b50;font:16px system-ui}header{background:#082b50;color:white;padding:18px}main{max-width:900px;margin:auto;padding:20px}a,button{color:#082b50}button,input,select{font:inherit;padding:10px}button{background:#ffd500;border:0;border-radius:6px;cursor:pointer}nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.frame{overflow:auto;touch-action:pan-x pan-y;border-radius:8px;background:#082b50;text-align:center}.frame img{display:block;width:100%;height:auto;max-width:720px;margin:auto}.frame.zoom img{max-width:none;width:150%;cursor:grab}small{color:#53657a}.card{background:white;border-radius:10px;padding:20px;margin:12px 0}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #ccc;text-align:left}</style><header><strong>BuildScope 工程白話文</strong> · Private Reader</header><main>${body}</main></html>`;
@@ -76,7 +81,7 @@ export async function handlePrivateReader(r:Request,e:ReaderEnv):Promise<Respons
  }
  const page=/^\/api\/members\/books\/([a-z0-9-]{1,60})\/(0[1-9]|[1-9][0-9])$/.exec(path);
  if(page&&r.method==='GET'){
-  const [,slug,p]=page;if(!await entitled(e,m,slug))return deny(403);
+  const [,slug,p]=page;if(!await entitled(e,m,slug))return deny(403);if(!await allowRequest(e,m.id,'image',60))return deny(429);
   const book=await e.READER_DB.prepare('SELECT page_count FROM reader_books WHERE slug=? AND published=1').bind(slug).first<{page_count:number}>();if(!book||Number(p)>book.page_count)return deny(404);
   const object=await e.READER_BOOKS.get(`${slug}/P${p}.png`);if(!object)return deny(404);
   // Overlay is deliberately visible but can be stripped by a determined user; stronger raster watermarking needs image processing.
@@ -106,13 +111,17 @@ export async function handlePrivateReader(r:Request,e:ReaderEnv):Promise<Respons
    return new Response([cols.join(','),...rows.results.map(row=>cols.map(c=>safe(row[c])).join(','))].join('\r\n'),{headers:{...baseHeaders,'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="reader-members.csv"'}});
   }
   if(path==='/api/members/admin/save'&&r.method==='POST'){
-   if(!originOk(r,e))return deny(403);const raw=await r.text();if(raw.length>4096)return deny(413);
-   const d=JSON.parse(raw) as {id?:string;email?:string;membership_type?:string;active?:boolean;starts_at?:number;access_until?:number;books?:string[]};
-   const mail=d.email?.trim().toLowerCase();if(!mail||mail.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)||!['standard','monthly','annual','trial'].includes(d.membership_type??'')||typeof d.active!=='boolean'||!Number.isSafeInteger(d.starts_at)||!Number.isSafeInteger(d.access_until)||d.starts_at!<0||d.access_until!<0||!Array.isArray(d.books)||d.books.some(b=>b!=='nec-006'))return deny(400);
+   if(!originOk(r,e))return deny(403);if(!await allowRequest(e,m.id,'admin-save',15))return deny(429);const raw=await r.text();if(raw.length>4096)return deny(413);
+   let d: {id?:string;email?:string;membership_type?:string;active?:boolean;starts_at?:number;access_until?:number;books?:string[]};try{d=JSON.parse(raw);}catch{return deny(400);}
+   const mail=d?.email?.trim().toLowerCase();if(!mail||mail.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)||!['standard','monthly','annual','trial'].includes(d.membership_type??'')||typeof d.active!=='boolean'||!Number.isSafeInteger(d.starts_at)||!Number.isSafeInteger(d.access_until)||d.starts_at!<0||d.access_until!<0||!Array.isArray(d.books)||d.books.some(b=>b!=='nec-006'))return deny(400);
    const id=d.id??crypto.randomUUID();if(!/^[a-zA-Z0-9_-]{1,64}$/.test(id))return deny(400);
-   await e.READER_DB.prepare('INSERT INTO reader_members(id,email,membership_type,active,starts_at,access_until,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET email=excluded.email,membership_type=excluded.membership_type,active=excluded.active,starts_at=excluded.starts_at,access_until=excluded.access_until,updated_at=excluded.updated_at').bind(id,mail,d.membership_type,d.active?1:0,d.starts_at,d.access_until,now,now).run();
-   await e.READER_DB.prepare('DELETE FROM reader_entitlements WHERE member_id=?').bind(id).run();for(const b of d.books)await e.READER_DB.prepare('INSERT INTO reader_entitlements(member_id,book_slug) VALUES(?,?)').bind(id,b).run();
-   if(!d.active)await e.READER_DB.prepare('UPDATE reader_sessions SET revoked_at=? WHERE member_id=? AND revoked_at IS NULL').bind(now,id).run();return json({ok:true,id});
+   const statements=[
+    e.READER_DB.prepare('INSERT INTO reader_members(id,email,membership_type,active,starts_at,access_until,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET email=excluded.email,membership_type=excluded.membership_type,active=excluded.active,starts_at=excluded.starts_at,access_until=excluded.access_until,updated_at=excluded.updated_at').bind(id,mail,d.membership_type,d.active?1:0,d.starts_at,d.access_until,now,now),
+    e.READER_DB.prepare('DELETE FROM reader_entitlements WHERE member_id=?').bind(id),
+    ...d.books.map(b=>e.READER_DB!.prepare('INSERT INTO reader_entitlements(member_id,book_slug) VALUES(?,?)').bind(id,b)),
+    ...(!d.active?[e.READER_DB.prepare('UPDATE reader_sessions SET revoked_at=? WHERE member_id=? AND revoked_at IS NULL').bind(now,id)]:[]),
+   ];
+   await e.READER_DB.batch(statements);return json({ok:true,id});
   }
  }
  return deny(404);
