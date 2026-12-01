@@ -8,8 +8,8 @@ const items = (await getCollection("news", ({ data }) => !data.draft)).sort(
 );
 ---
 <BaseLayout title="工程新聞｜工程白話文 BuildScope" description="香港建築新聞、政策法例、建築科技與 AI、安全消息及大型工程動向。">
-  <header class="page-hero"><div class="container"><h1>工程<span>新聞</span></h1><p>聚焦香港建築新聞、政策法例、建築科技與 AI、安全消息及大型工程動向。</p></div></header>
-  <section class="section"><div class="container"><div class="news-table">{items.map((item) => <article><time datetime={item.data.date.toISOString()}>{formatDate(item.data.date)}</time><span>{item.data.category}</span><div><h2><a href={`/news/${item.id}/`}>{item.data.title}</a></h2><p>{item.data.summary}</p></div><a href={`/news/${item.id}/`}>閱讀摘要 →</a></article>)}</div></div></section>
+  <header class="page-hero"><div class="container"><h1>每日工程<span>新聞</span></h1><p>聚焦香港建築新聞、政策法例、建築科技與 AI、安全消息及大型工程動向。唔止知道發生咩事，更要知道同你份工有咩關係。</p></div></header>
+  <section class="section"><div class="container"><div class="news-table">{items.length === 0 && <p>暫未有已核實的新聞，敬請留意。</p>}{items.map((item) => <article><time datetime={item.data.date.toISOString()}>{formatDate(item.data.date)}</time><span>{item.data.category}</span><div><h2><a href={`/news/${item.id}/`}>{item.data.title}</a></h2><p>{item.data.summary}</p></div><a href={`/news/${item.id}/`}>閱讀摘要 →</a></article>)}</div></div></section>
 </BaseLayout>
 <style>
   .news-table{border-top:3px solid var(--orange)}
