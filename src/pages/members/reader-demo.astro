@@ -1,0 +1,27 @@
+---
+const pages = ["封面","故事","問題","合約","要求","判斷","流程","案例","實務","總結"];
+---
+<html lang="zh-Hant-HK">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>BuildScope Reader Prototype</title></head>
+<body>
+<header><strong>BuildScope 工程白話文</strong><span>Private Reader · UI Prototype</span></header>
+<main>
+<h1>NEC-006 · Mutual Trust and Co-operation</h1>
+<p>介面測試：以下只顯示測試頁，並非會員內容。登入及權限服務尚未啟用。</p>
+<section id="page" aria-label="測試閱讀頁"><small>NEC-006</small><h2 id="topic">封面</h2><p>測試頁 · 無付費內容</p><span id="number">P01/10</span></section>
+<nav aria-label="翻頁"><button id="prev" disabled>上一頁</button><output id="counter" aria-live="polite">1 / 10</output><button id="next">下一頁</button></nav>
+<label>放大 <input id="zoom" type="range" min="100" max="180" value="100" step="10"/></label>
+<p><a href="/">返回網站</a></p>
+</main>
+<script define:vars={{pages}}>
+let index=0;
+const prev=document.getElementById("prev"),next=document.getElementById("next");
+function render(){document.getElementById("topic").textContent=pages[index];document.getElementById("number").textContent="P"+String(index+1).padStart(2,"0")+"/10";document.getElementById("counter").textContent=(index+1)+" / 10";prev.disabled=index===0;next.disabled=index===9;}
+prev.addEventListener("click",()=>{if(index>0){index--;render();}});
+next.addEventListener("click",()=>{if(index<9){index++;render();}});
+document.getElementById("zoom").addEventListener("input",e=>{document.getElementById("page").style.fontSize=e.target.value+"%";});
+</script>
+<style>
+:global(body){margin:0;background:#edf1f5;color:#082b50;font-family:system-ui,sans-serif}header{background:#082b50;color:white;padding:1rem;display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between}main{max-width:650px;margin:auto;padding:1rem}h1{font-size:1.35rem}#page{box-sizing:border-box;aspect-ratio:3/4;background:#082b50;color:white;border-radius:12px;padding:2rem;display:flex;flex-direction:column;justify-content:space-between;text-align:center}h2,small{color:#ffd500}nav{display:flex;align-items:center;justify-content:space-between;margin:1rem 0}button{background:#082b50;color:white;padding:.8rem 1rem;border:0;border-radius:8px}button:disabled{opacity:.4}input{max-width:100%}
+</style>
+</body></html>
