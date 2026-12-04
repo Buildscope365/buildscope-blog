@@ -3,13 +3,12 @@ import { getCollection } from "astro:content";
 import { getReaders } from "../data/readers";
 
 const site = "https://buildscope-blog.com";
-const staticPaths = ["/", "/about/", "/ai-tools/", "/blog/", "/comics/", "/dictionary/", "/ebooks/", "/news/", "/pocket-guides/", "/pro/", "/templates/", "/tools/", "/tools/retention/", "/visual-library/"];
+const staticPaths = ["/", "/about/", "/ai-tools/", "/blog/", "/comics/", "/dictionary/", "/ebooks/", "/pocket-guides/", "/pro/", "/templates/", "/tools/", "/tools/retention/", "/visual-library/"];
 const xml = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
 
 export const GET: APIRoute = async () => {
-  const [posts, news, readers, comics, englishProducts, englishInsights, englishResources] = await Promise.all([
+  const [posts, readers, comics, englishProducts, englishInsights, englishResources] = await Promise.all([
     getCollection("blog", ({ data }) => !data.draft),
-    getCollection("news", ({ data }) => !data.draft),
     getReaders(),
     getCollection("comics", ({ data }) => !data.draft),
     getCollection("englishProducts", ({ data }) => data.status === "published"),
@@ -19,7 +18,6 @@ export const GET: APIRoute = async () => {
   const entries: { path: string; date?: Date }[] = [
     ...staticPaths.map((path) => ({ path })),
     ...posts.map((post) => ({ path: `/blog/${post.id}/`, date: post.data.updatedDate ?? post.data.date })),
-    ...news.map((item) => ({ path: `/news/${item.id}/`, date: item.data.date })),
     ...readers.map((reader) => ({ path: `/read/${reader.slug}/` })),
     ...comics.map((comic) => ({ path: `/comics/${comic.id}/`, date: comic.data.publishedDate })),
     ...["/en/", "/en/pocket-library/", "/en/ebooks/", "/en/insights/", "/en/resources/", "/en/about/"].map((path) => ({ path })),
