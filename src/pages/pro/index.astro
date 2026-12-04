@@ -128,7 +128,7 @@ const verifiedResources = readers.filter((reader) => reader.isProCourseAvailable
       </div>
       {verifiedResources.map((resource) => (
         <div class="pro-shell verified-resource">
-          <div><p>VERIFIED HVAC RESOURCE</p><h3>{resource.resourceTitle}</h3><span>{resource.resourcePreview}</span></div>
+          <div><p>VERIFIED HVAC RESOURCE</p><h3>{resource.resourceTitle}</h3><span>{resource.resourcePreview?.replaceAll("Skool Classroom", "Learning Lab Classroom")}</span></div>
           <a
             href={resource.skoolResourceUrl!}
             target="_blank"
