@@ -87,4 +87,4 @@ CE 是**事件分類及評估機制**，不等於自動獲得一段工期延長�
 2. 未修訂 NEC4 ECC 60.1(2) 看相關區域的 Contract Data Access Date 與 Accepted Programme 日期中的**較後者**；香港及項目修訂要逐層核對。
 3. CE、完工日期調整與額外費用是三個須分別證明及評估的問題。界面責任、當期 programme 與現場紀錄決定分析質量。
 
-**資料核實截至 2026 年 11 月 7 日。** 本文只作一般工程及合約知識分享；實際權利及責任須按有關合約條款、修訂、事實及適用法例判斷。延伸閱讀：[Programme 合約地位圖解](/read/programme-contractual-status/)、[開工前延誤圖解](/read/delay-before-site/)與[Instruction、VO、付款資格](/blog/vo-instruction-payment-entitlement/)。BuildScope Learning Lab 為付費社群；本題專屬課程連結**待提供**。
+**資料核實截至 2026 年 11 月 7 日。** 本文只作一般工程及合約知識分享；實際權利及責任須按有關合約條款、修訂、事實及適用法例判斷。延伸閱讀：[Programme 合約地位圖解](/read/programme-contractual-status/)、[開工前延誤圖解](/read/delay-before-site/)與[Instruction、VO、付款資格](/blog/vo-instruction-payment-entitlement/)。

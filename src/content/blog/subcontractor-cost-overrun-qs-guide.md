@@ -86,4 +86,4 @@ relatedArticles: ["subcontract-quotation-comparison", "vo-instruction-payment-en
 
 **資料核實：2026 年 11 月 1 日。** 本文只作一般工程及合約知識分享，並非個別項目的法律意見；實際權利與責任須按完整合約、修訂、項目事實及適用法例判斷。四張圖片均屬教學示意，案例金額並非真實工程資料。
 
-想用九張圖快速重溫付款與商務風險，可看[《工程分判商唔夠價做，QS 仲批唔批糧？》](/read/subcontractor-payment-risk/)。如要進一步建立分判付款與完工成本追蹤工作流程，可參考下方 BuildScope Learning Lab 付費社群；具體課程或工具供應以社群當時內容為準。
+想用九張圖快速重溫付款與商務風險，可看[《工程分判商唔夠價做，QS 仲批唔批糧？》](/read/subcontractor-payment-risk/)。如要進一步建立分判付款與完工成本追蹤工作流程，可參考下方 BuildScope Learning Lab；具體課程或工具供應以社群當時內容為準。

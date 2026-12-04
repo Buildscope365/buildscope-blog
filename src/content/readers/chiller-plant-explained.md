@@ -45,7 +45,7 @@ slides:
 discussionQuestion: 你在 Chiller Plant 設計、施工或 T&C 過程中，最常遇到哪一種系統協調問題？
 courseTitle: Chiller Plant 實戰課程
 resourceTitle: Chiller Plant 學習資源
-resourcePreview: 課程內容及可用資源以 Skool Classroom 頁面為準。
+resourcePreview: 課程內容及可用資源以 BuildScope Learning Lab 頁面為準。
 isProCourseAvailable: true
 skoolCourseUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/ff4dda4c?md=77cf3f139fe34e60a3eede65d07b35c1
 skoolResourceUrl: ""

@@ -46,7 +46,7 @@ slides:
 discussionQuestion: 你見過最容易漏發 Notice 的情況，係圖則遲出、工作面未交，定額外工程？
 courseTitle: Contract Notice 實務課程
 resourceTitle: Contract Notice 實務工具
-resourcePreview: Notice Register 與相關工具的內容及存取權限，以 Skool Classroom 頁面為準。
+resourcePreview: Notice Register 與相關工具的內容及存取權限，以 BuildScope Learning Lab 頁面為準。
 isProCourseAvailable: true
 skoolCourseUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/8de14edb?md=4ccb736fe08541c9a1d0df2858a29d29
 skoolResourceUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/2acea0d9

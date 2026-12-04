@@ -34,7 +34,7 @@ slides:
     label: 返到地盤，先問五條問題
     alt: 6/10 位置、負責人、施工次序、風險控制及檢驗的五條問題
   - src: /images/readers/method-statement-use/07.png
-    label: 去 Skool Classroom 睇完整內容
+    label: 去 BuildScope Learning Lab 睇完整內容
     alt: 7/10 BuildScope 100 第068課 Method Statement 微課程介紹
   - src: /images/readers/method-statement-use/08.png
     label: Tool Library Checklist 可拎
@@ -44,11 +44,11 @@ slides:
     alt: 9/10 QS、PM、Site Engineer、Site Agent 和分判監督的應用場景
   - src: /images/readers/method-statement-use/10.png
     label: 課程連結與相關資源
-    alt: 10/10 到 Skool Classroom 學習 Method Statement，並了解相關 Checklist
+    alt: 10/10 到 BuildScope Learning Lab 學習 Method Statement，並了解相關 Checklist
 discussionQuestion: 你審 Method Statement 時，最常發現 Scope、施工次序、風險控制，定 Inspection 安排有缺口？
 courseTitle: BuildScope 100 #068｜Method Statement 有咩用？
 resourceTitle: Method Statement Review｜10-Point Practical Checklist
-resourcePreview: 圖解提及的 Checklist；實際存取及可用資源以 Skool Classroom 為準。
+resourcePreview: 圖解提及的 Checklist；實際存取及可用資源以 BuildScope Learning Lab 為準。
 isProCourseAvailable: true
 skoolCourseUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/6d10021b?md=e7bd647f116b470880f7f0386fee3150
 skoolResourceUrl: ""

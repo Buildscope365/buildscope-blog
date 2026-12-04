@@ -13,6 +13,7 @@ export async function getStaticPaths() {
 }
 
 const { reader } = Astro.props;
+const verifiedCourseUrl = reader.isProCourseAvailable ? reader.skoolCourseUrl : null;
 ---
 
 <BaseLayout
@@ -35,7 +36,13 @@ const { reader } = Astro.props;
       <p class="introduction">{reader.introduction}</p>
     </header>
 
-    <section class="reader-viewer" aria-label={`${reader.slides.length} 張 Carousel 圖解`}>
+    <section
+      class="reader-viewer"
+      aria-label={`${reader.slides.length} 張 Carousel 圖解`}
+      data-content-id={reader.slug}
+      data-content-title={reader.title}
+      data-content-category={reader.category}
+    >
       <CarouselViewer slides={reader.slides} title={reader.title} />
     </section>
 
@@ -52,35 +59,29 @@ const { reader } = Astro.props;
       </aside>
     )}
 
-    <SkoolConversionCTA
-      contentId={reader.slug}
-      contentTitle={reader.title}
-      contentCategory={reader.category}
-      slideCount={reader.slides.length}
-      heading={reader.isProCourseAvailable && reader.courseTitle
-        ? `${reader.courseTitle}：由理解去到應用。`
-        : "睇完圖解，下一步學識點樣應用。"}
-      description={reader.isProCourseAvailable
-        ? `呢組圖解可公開閱讀，幫你理解「${reader.title}」嘅基本概念。BuildScope Learning Lab 係付費會員社群；加入後可按會籍權限到 Skool 學習 Micro Course 同使用實務 Resources。`
-        : "呢組圖解可公開閱讀，幫你掌握工程概念。BuildScope Learning Lab 係付費會員社群；會員可按會籍權限到 Skool 繼續學習同參與討論。"}
-      courseTitle={reader.courseTitle}
-      courseUrl={reader.skoolCourseUrl}
-      resourceTitle={reader.resourceTitle}
-      resourcePreview={reader.resourcePreview}
-      resourceUrl={reader.skoolResourceUrl}
-      discussionQuestion={reader.discussionQuestion}
-      discussionUrl={reader.skoolDiscussionUrl}
-      isProCourseAvailable={reader.isProCourseAvailable}
-    />
+    {verifiedCourseUrl && (
+      <SkoolConversionCTA
+        contentId={reader.slug}
+        contentTitle={reader.title}
+        contentCategory={reader.category}
+        slideCount={reader.slides.length}
+        heading={reader.discussionQuestion}
+        courseTitle={reader.courseTitle}
+        courseUrl={verifiedCourseUrl}
+        resourceTitle={reader.resourceTitle}
+        resourcePreview={reader.resourcePreview}
+        resourceUrl={reader.skoolResourceUrl}
+      />
+    )}
 
     <footer class="reader-footer">
       <nav aria-label="Reader 快捷連結">
         <a href="/">BuildScope 首頁</a>
         <a href="/visual-library/">Visual Library</a>
         <a href="https://buildscope-dictionary.com/">工程字典 <span aria-hidden="true">↗</span></a>
-        <a href="https://www.skool.com/buildscope-learning-lab-1916" target="_blank" rel="noopener noreferrer">Community <span aria-hidden="true">↗</span></a>
+        <a href="https://www.skool.com/buildscope-learning-lab-1916" target="_blank" rel="noopener noreferrer">BuildScope Learning Lab <span aria-hidden="true">↗</span></a>
       </nav>
-      <p><strong>Skool = Home</strong><span aria-hidden="true"> · </span>Visual Reader = Reading Room</p>
+      <p><strong>BuildScope Learning Lab = Home</strong><span aria-hidden="true"> · </span>Visual Reader = Reading Room</p>
     </footer>
   </article>
 </BaseLayout>
@@ -127,18 +128,19 @@ const { reader } = Astro.props;
 
   let completionTracked = false;
   const viewedSlides = new Set<number>();
+  const readerViewer = document.querySelector<HTMLElement>(".reader-viewer");
   const panel = document.querySelector<HTMLElement>("[data-reader-completion]");
   const carousel = document.querySelector<HTMLElement>("[data-carousel]");
   const slideCount = carousel?.querySelectorAll("[data-slide]").length ?? 0;
 
   const trackSlide = (activeIndex: number) => {
-    if (!panel || viewedSlides.has(activeIndex)) return;
+    if (!readerViewer || viewedSlides.has(activeIndex)) return;
     viewedSlides.add(activeIndex);
     trackConversionEvent("carousel_slide_view", {
-      content_id: panel.dataset.contentId,
-      content_title: panel.dataset.contentTitle,
-      content_category: panel.dataset.contentCategory,
-      topic_slug: panel.dataset.contentId,
+      content_id: readerViewer.dataset.contentId,
+      content_title: readerViewer.dataset.contentTitle,
+      content_category: readerViewer.dataset.contentCategory,
+      topic_slug: readerViewer.dataset.contentId,
       slide_index: activeIndex + 1,
       slide_count: slideCount,
     });
@@ -153,13 +155,13 @@ const { reader } = Astro.props;
     const completionSlideCount = label?.dataset.slideCount ?? "全部";
     if (label) label.textContent = detail.isComplete ? `${completionSlideCount} 張已睇完` : `睇完 ${completionSlideCount} 張之後`;
     trackSlide(detail.activeIndex);
-    if (detail.activeIndex === slideCount - 1 && detail.isComplete && !completionTracked && panel) {
+    if (detail.activeIndex === slideCount - 1 && detail.isComplete && !completionTracked && readerViewer) {
       completionTracked = true;
       trackConversionEvent("carousel_complete", {
-        content_id: panel.dataset.contentId,
-        content_title: panel.dataset.contentTitle,
-        content_category: panel.dataset.contentCategory,
-        topic_slug: panel.dataset.contentId,
+        content_id: readerViewer.dataset.contentId,
+        content_title: readerViewer.dataset.contentTitle,
+        content_category: readerViewer.dataset.contentCategory,
+        topic_slug: readerViewer.dataset.contentId,
         slide_count: slideCount,
       });
     }
