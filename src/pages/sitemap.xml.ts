@@ -1,19 +1,17 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { getReaders } from "../data/readers";
-import { getPublishedCourses } from "../data/courses";
 
 const site = "https://buildscope-blog.com";
-const staticPaths = ["/", "/about/", "/ai-tools/", "/blog/", "/comics/", "/dictionary/", "/ebooks/", "/learning-lab/", "/news/", "/pocket-guides/", "/pro/", "/templates/", "/tools/", "/tools/retention/", "/visual-library/"];
+const staticPaths = ["/", "/about/", "/ai-tools/", "/blog/", "/comics/", "/dictionary/", "/ebooks/", "/news/", "/pocket-guides/", "/pro/", "/templates/", "/tools/", "/tools/retention/", "/visual-library/"];
 const xml = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
 
 export const GET: APIRoute = async () => {
-  const [posts, news, readers, comics, courses, englishProducts, englishInsights, englishResources] = await Promise.all([
+  const [posts, news, readers, comics, englishProducts, englishInsights, englishResources] = await Promise.all([
     getCollection("blog", ({ data }) => !data.draft),
     getCollection("news", ({ data }) => !data.draft),
     getReaders(),
     getCollection("comics", ({ data }) => !data.draft),
-    getPublishedCourses(),
     getCollection("englishProducts", ({ data }) => data.status === "published"),
     getCollection("englishInsights", ({ data }) => !data.draft),
     getCollection("englishResources", ({ data }) => !data.draft),
@@ -24,7 +22,6 @@ export const GET: APIRoute = async () => {
     ...news.map((item) => ({ path: `/news/${item.id}/`, date: item.data.date })),
     ...readers.map((reader) => ({ path: `/read/${reader.slug}/` })),
     ...comics.map((comic) => ({ path: `/comics/${comic.id}/`, date: comic.data.publishedDate })),
-    ...courses.flatMap((course) => [{ path: `/learning-lab/${course.id}/` }, { path: `/learning-lab/${course.id}/preview/` }]),
     ...["/en/", "/en/pocket-library/", "/en/ebooks/", "/en/insights/", "/en/resources/", "/en/about/"].map((path) => ({ path })),
     ...englishProducts.map((product) => ({ path: `/en/${product.data.kind === "ebook" ? "ebooks" : "pocket-library"}/${product.data.slug}/`, date: product.data.publicationDate })),
     ...englishInsights.map((item) => ({ path: `/en/insights/${item.id}/`, date: item.data.date })),
