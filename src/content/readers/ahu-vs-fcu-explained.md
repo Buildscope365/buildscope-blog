@@ -46,7 +46,7 @@ slides:
 discussionQuestion: 你喺 AHU／FCU 計價、設計或現場協調時，最常遇到邊個 Interface 問題？
 courseTitle: AHU vs FCU 課程
 resourceTitle: AHU／FCU 實務工具
-resourcePreview: 課程及工具內容以 BuildScope Learning Lab 頁面為準。
+resourcePreview: 課程及工具內容以 Skool Classroom 頁面為準。
 isProCourseAvailable: true
 skoolCourseUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/387f55ee?md=90841d209e2a48ee827ec24794777ee0
 skoolResourceUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/2acea0d9?md=c6a43d3e156a4c099a5a401ba101c90f

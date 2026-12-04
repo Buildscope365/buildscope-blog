@@ -45,7 +45,7 @@ slides:
 discussionQuestion: 你有冇遇過 EOT 已批，但 L&E 因合約條件或證據不足被拒？
 courseTitle: EOT 與 Loss & Expense 實務課程
 resourceTitle: EOT 與 L&E 實務工具
-resourcePreview: 課程及工具內容、存取權限以 BuildScope Learning Lab 頁面為準。
+resourcePreview: 課程及工具內容、存取權限以 Skool Classroom 頁面為準。
 isProCourseAvailable: true
 skoolCourseUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/497383e2?md=6042ca53e2214802aec2380d7e420e68
 skoolResourceUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/497383e2?md=1c49612edd874424a7e9217e435fa15b

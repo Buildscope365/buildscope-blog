@@ -48,7 +48,7 @@ slides:
 discussionQuestion: 面對地下水、鄰近建築和地下管線，你會先核實哪項地盤資料，再決定擋土方案？
 courseTitle: BuildScope 100 #008｜Sheet Pile vs Soldier Pile
 resourceTitle: Excavation Support Selection Checklist
-resourcePreview: 圖解提及的比較與 Checklist；實際可用資源及存取權限以 BuildScope Learning Lab 為準。
+resourcePreview: 圖解提及的比較與 Checklist；實際可用資源及存取權限以 Skool Classroom 為準。
 isProCourseAvailable: true
 skoolCourseUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/62dce44e?md=ea242848d507441c87a10ef8da67b595
 skoolResourceUrl: ""

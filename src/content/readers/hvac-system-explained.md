@@ -49,7 +49,7 @@ slides:
 discussionQuestion: 你喺 HVAC 圖紙或者地盤最常遇到邊一個問題？
 courseTitle: HVAC Micro Course
 resourceTitle: HVAC Practical Resources
-resourcePreview: 已核實嘅 HVAC 學習資源可在 BuildScope Learning Lab 查看；實際內容以 Classroom 為準。
+resourcePreview: 已核實嘅 HVAC 學習資源可在 Skool Classroom 查看；實際內容以 Classroom 為準。
 isProCourseAvailable: true
 skoolCourseUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/b2a5e7e3?md=5dcdcc158af746c7baa491210e6f76be
 skoolResourceUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/b2a5e7e3?md=598b47484bbc4599b5683c64a2a06ebf

@@ -41,15 +41,15 @@ slides:
     label: Façade Mini-Series 延伸學習
     alt: "8/10 #020 至 #023 延伸至接駁漏水、吊裝、對位及水測試問題"
   - src: /images/readers/curtain-wall-connection-system/09.webp
-    label: 入到 BuildScope Learning Lab 會收到咩？
+    label: 入到 Skool 會收到咩？
     alt: 9/10 Classroom Lessons、完整 6 課、資源及 Façade Mini-Series 延伸內容
   - src: /images/readers/curtain-wall-connection-system/10.webp
-    label: 到 BuildScope Learning Lab 繼續學習
+    label: 到 Skool 繼續學習
     alt: "10/10 BuildScope 100 #019 Curtain Wall 課程及資源入口"
 discussionQuestion: 現場檢查幕牆安裝，你會先核對 Anchor、Bracket 位置，定係結構介面同位移要求？
 courseTitle: "BuildScope 100 #019｜Curtain Wall 點掛上大廈？"
 resourceTitle: Curtain Wall 10-Point Inspection Checklist
-resourcePreview: 圖解提及的檢查清單；實際資源及存取權限以 BuildScope Learning Lab 為準。
+resourcePreview: 圖解提及的檢查清單；實際資源及存取權限以 Skool Classroom 為準。
 isProCourseAvailable: true
 skoolCourseUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/e17d6ba1?md=d2d2db32da074f7da4b01e9d278b170f
 skoolResourceUrl: ""

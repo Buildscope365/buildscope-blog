@@ -49,7 +49,7 @@ slides:
 discussionQuestion: 如果地盤發生火警，你會點安排人員安全、現場紀錄、合約通知同復工前檢查？
 courseTitle: 地盤火災｜事故處理及風險管理
 resourceTitle: Site Fire Incident Checklist
-resourcePreview: 圖解介紹的實務工具；課程及資源的實際內容以 BuildScope Learning Lab 為準。
+resourcePreview: 圖解介紹的實務工具；課程及資源的實際內容以 Skool Classroom 為準。
 isProCourseAvailable: true
 skoolCourseUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/f55242a2?md=4394bc3a405c475c8596abebc0dcef67
 skoolResourceUrl: ""
