@@ -41,15 +41,15 @@ slides:
     label: 追漏水唔好只睇表面水漬
     alt: 8/10 由室內水漬追查入水點、走水路徑、積水位置及真正缺陷
   - src: /images/readers/curtain-wall-water-leakage/09.webp
-    label: Skool Classroom 有咩？
+    label: BuildScope Learning Lab 有咩？
     alt: 9/10 BuildScope 100 #020 課程、Curtain Wall 漏水思考框架及後續系列內容
   - src: /images/readers/curtain-wall-water-leakage/10.webp
-    label: 到 Skool 繼續學習
+    label: 到 BuildScope Learning Lab 繼續學習
     alt: 10/10 BuildScope Learning Lab 的 Curtain Wall 課程及相關資源入口；圖上提示 DM CURTAIN
 discussionQuestion: 你遇過幕牆漏水時，會點樣由室內水漬反推入水點同 Water Path？
 courseTitle: "BuildScope 100 #020｜Curtain Wall 漏水：Joint／Seal／Drainage／Water Path"
 resourceTitle: Curtain Wall 漏水思考框架及相關資源
-resourcePreview: 圖解提及的課程及資源；實際內容與存取權限以 Skool Classroom 為準。
+resourcePreview: 圖解提及的課程及資源；實際內容與存取權限以 BuildScope Learning Lab 為準。
 isProCourseAvailable: true
 skoolCourseUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/26325ac8?md=4b69fc7508e44c58ae7c2e432ae83409
 skoolResourceUrl: ""

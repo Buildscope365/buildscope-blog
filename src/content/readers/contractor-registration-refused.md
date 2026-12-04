@@ -49,7 +49,7 @@ slides:
 discussionQuestion: 收到承建商被拒續牌通知，你會先核實決定生效狀態、合約條款，還是現場工程與分判安排？
 courseTitle: BuildScope 100｜Contractor 被拒續牌與終止註冊
 resourceTitle: Contractor Registration & Termination 10-Point Risk Assessment Checklist
-resourcePreview: 圖解提及的風險清單；實際資源及存取權限以 Skool Classroom 為準。
+resourcePreview: 圖解提及的風險清單；實際資源及存取權限以 BuildScope Learning Lab 為準。
 isProCourseAvailable: true
 skoolCourseUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/094ece99?md=705fda80daab4df2b73e5a1b4166af88
 skoolResourceUrl: ""

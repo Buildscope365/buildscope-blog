@@ -46,7 +46,7 @@ slides:
 discussionQuestion: 收到一份標示 Approved 或 Accepted 的 Programme，你會先核對哪項合約條款與紀錄？
 courseTitle: BuildScope 100 #037｜Programme 有冇 Contractual Status？
 resourceTitle: Programme Contract Checklist
-resourcePreview: 圖解提及的 Checklist；實際存取及可用資源以 Skool Classroom 為準。
+resourcePreview: 圖解提及的 Checklist；實際存取及可用資源以 BuildScope Learning Lab 為準。
 isProCourseAvailable: true
 skoolCourseUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/87392aca?md=13def832728f49639fde6c27a1c7c891
 skoolResourceUrl: ""

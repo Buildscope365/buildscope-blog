@@ -84,4 +84,4 @@ HKT 於 7 月提出由 800Gbps 升級至 3.2Tbps 的網絡計劃，落馬洲河�
 
 **三個 Takeaways：**（1）AI Exchange 已開幕；相關網絡及沙嶺算力仍有未完成階段。（2）市場機會要落到具名招標、合約與工程界面，不能由政策數字推算訂單。（3）數據設施的價格及工期，須由容量、接駁、長交期設備及驗收標準開始定義。
 
-**資料核實截至 2026 年 11 月 1 日。** 本文工程及商務清單屬一般分析；個別項目的責任、權利及工期須按實際設計、招標及合約文件判斷。相關閱讀可參考 [AI 數據中心用水圖解](/read/ai-data-centre-water/)及[分判商成本與完工風險](/blog/subcontractor-cost-overrun-qs-guide/)。想進一步把這套檢查方法用於實務，可了解 [BuildScope Learning Lab 付費社群](https://www.skool.com/buildscope-learning-lab-1916)；「AI Infrastructure Project Readiness Checklist for QS / PM」是**建議未來資源，現未核實已上架**。
+**資料核實截至 2026 年 11 月 1 日。** 本文工程及商務清單屬一般分析；個別項目的責任、權利及工期須按實際設計、招標及合約文件判斷。相關閱讀可參考 [AI 數據中心用水圖解](/read/ai-data-centre-water/)及[分判商成本與完工風險](/blog/subcontractor-cost-overrun-qs-guide/)。想進一步把這套檢查方法用於實務，可了解 [BuildScope Learning Lab](https://www.skool.com/buildscope-learning-lab-1916)；「AI Infrastructure Project Readiness Checklist for QS / PM」是**建議未來資源，現未核實已上架**。

@@ -48,7 +48,7 @@ slides:
 discussionQuestion: 審核一項延長工期的 Preliminaries Claim，你會先查合約計價條款、資源紀錄，還是延誤因果關係？
 courseTitle: BuildScope｜Preliminaries 與 Claim 實務
 resourceTitle: Preliminaries Claim Checklist
-resourcePreview: 圖解提及的 Checklist；實際資源及存取權限以 Skool Classroom 為準。
+resourcePreview: 圖解提及的 Checklist；實際資源及存取權限以 BuildScope Learning Lab 為準。
 isProCourseAvailable: true
 skoolCourseUrl: https://www.skool.com/buildscope-learning-lab-1916/classroom/2690bc6d?md=2654cd3862ac487eb8faee1943eb0105
 skoolResourceUrl: ""
