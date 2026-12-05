@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Fields from '../../components/construction-ai/Fields.astro';
+import { costs } from '../../lib/construction-ai/model';
+import {baseline,forecast,programme,scenario,cases,pilot,risks,types,uses} from '../../lib/construction-ai/fields';
+import '../../styles/construction-ai.css';
+const title='Construction AI Investment Assessment Calculator | BuildScope';
+const description='Evaluate Construction AI and robotics investment using cost, productivity, ROI, payback, cost per output and Best / Base / Worst Case scenarios. Built for QS, Contracts Managers and construction professionals.';
+---
+<BaseLayout {title} {description} jsonLd={{'@context':'https://schema.org','@type':'WebApplication',name:title,applicationCategory:'BusinessApplication',operatingSystem:'Web',description}}>
+<div id="ai-tool">
+<header class="ai-hero"><div><a href="/tools/">← QS / PM 實用工具</a><h1>Construction AI<br/><em>投資評估計算機</em></h1><p>呢個 AI / Robot，究竟值唔值得落錢？用現有工序做 Baseline，量度每單位成本，再用 Pilot 實績決定應否擴大部署。</p></div></header>
+<div class="ai-body"><div class="ai-actions"><button id="example">載入 Robot Pilot 示例</button><button id="save">儲存到此瀏覽器</button><button id="reset">清空</button></div><p>項目數據只喺瀏覽器計算。按儲存後會保留喺呢部裝置，清空亦會刪除已儲存紀錄。</p><p id="status" role="status"></p>
+<form id="assessment" autocomplete="off" onsubmit="return false">
+<details open><summary>01　項目及量度單位</summary><div class="ai-grid">
+<label>項目 / Pilot 名稱<input name="project"/></label>
+<label>AI 類別<select name="technology"><option></option>{types.map(t=><option>{t}</option>)}</select></label>
+<label>應用工序<input name="use" list="ai-uses"/><datalist id="ai-uses">{uses.map(t=><option value={t}/>)}</datalist></label>
+<label>工料量度單位 *<input name="unit" placeholder="例如 inspection、m³、drawing"/></label>
+<label>貨幣<select name="currency">{['HKD','CNY','USD','GBP','EUR'].map(t=><option>{t}</option>)}</select></label></div><Fields fields={{years:'評估年期（整年）*',days:'每年工作日 *'}}/></details>
+{Object.entries({initial:'02　初期 AI / 數據投資',deployment:'03　整合及部署',annual:'04　年度營運成本'}).map(([group,label])=><details><summary>{label}</summary><p>逐項輸入報價。未使用項目可留空或填 0。</p>{Object.entries(costs).filter(([k])=>group==='initial'?!['deployment','annual'].includes(k):k===group).map(([k,items])=><div><h3>{k.toUpperCase()}</h3><Fields fields={Object.fromEntries(items.map(x=>[x,x]))}/></div>)}{group==='annual'&&<Fields fields={{escalation:'年度營運成本升幅 (%)'}}/>}</details>)}
+<details><summary>05　現有工序 Baseline</summary><p>每日成本按人工、機械及其他成本加總。每小時或每更產量請先換算為每日產量。執漏及停機只填上列成本以外嘅額外開支。</p><Fields fields={baseline}/></details>
+<details><summary>06　預測效益及工期</summary><p>User assumptions · 五個百分比須自行輸入，可填 0。額外產量只按你輸入嘅淨貢獻變現，須扣除已計人工或機械節省。</p><Fields fields={forecast}/><h3>Programme benefit</h3><Fields fields={programme}/><p>工期效益只計首年一次。實際可節省或追討嘅金額視乎 critical path、項目情況及合約，縮短工期並不自動產生合約權利。</p></details>
+<details><summary>07　Worst / Base / Best 情景</summary><p>空白沿用主預測，前期投資變動預設 0%。主 Dashboard 採用主預測。</p>{cases.map(c=><fieldset><legend>{c} Case</legend><Fields fields={scenario} prefix={c}/></fieldset>)}</details>
+<details><summary>08　Pilot 實測及決策門檻</summary><p>比較相同工序、每日工時及計量範圍。實測每日成本包括人工、機械、執漏及停機；AI 年費另外扣一次。實測回本按每日成本差額年化，未計額外產量收入及一次性工期效益。</p>{['Before','Pilot'].map(c=><fieldset><legend>{c}</legend><Fields fields={pilot} prefix={c}/></fieldset>)}<Fields fields={{maxPay:'可接受回本期（年）',minRoi:'最低 ROI (%)',minUnit:'最低單位成本跌幅 (%)'}}/></details>
+<details><summary>09　Assumption Register</summary><div id="assumptions"></div><button type="button" id="add">＋ 加入假設</button></details>
+<details><summary>10　Risk Register</summary>{risks.map((r,i)=><fieldset><legend>{r}</legend><div class="ai-grid">{['Probability','Impact'].map(k=><label>{k}<select name={'risk'+i+k}><option></option>{['Low','Medium','High'].map(v=><option>{v}</option>)}</select></label>)}<label>Mitigation<input name={'risk'+i+'Mitigation'}/></label></div><output id={'rating'+i}></output></fieldset>)}<p>風險評級按 Low / Medium / High 對應 1 / 2 / 3，相乘後 1–2 低、3–4 中、6–9 高。</p></details>
+</form>
+<div class="ai-actions"><button id="calculate">計算及查看結果 ↓</button><button id="csv">匯出 CSV</button><button id="print">列印 / PDF</button></div>
+<section id="results" aria-live="polite"></section>
+<details id="sensitivity"><summary>Sensitivity · 敏感度分析</summary><p>滑桿獨立測試主預測；其他假設固定。額外產量未輸入淨貢獻時，單改產量對 ROI 同回本期無影響。</p>{[['gain','產量變動',-100,100],['overrun','前期投資變動',-20,50],['labourCut','人工節省',0,100]].map(([k,l,min,max])=><label>{l} <output id={'sval'+k}></output><input name={'s'+k} type="range" min={min} max={max} value="0"/></label>)}<div id="sresult"></div></details>
+<details><summary>計算方法及採購備註</summary><p>前期投資 = AI / 數據 + 部署。TCO = 前期投資 + 逐年累加營運成本（由第二年起複式調升）。首年淨效益 = 人工、機械、執漏、停機節省 + 額外產量淨貢獻 + 一次性工期效益 − 首年營運費。</p><p>簡單回本年期 = 前期投資 ÷ 首年淨效益；工期效益只出現一次，呢個首年 run-rate 指標可能低估實際回本時間。ROI =（期內總效益 − TCO）÷ TCO。單位成本 = 年度工序成本 ÷ 年產量；AI 工序成本包括剩餘現有成本及 AI 年費，前期資本支出另列。</p><p>採購可涉及軟件或數據授權、硬件購置、租機、專業服務、Managed Service 或 Robotics-as-a-Service。NEC 項目須按適用合約、Scope、Defined Cost、Schedule of Cost Components、Disallowed Cost、Compensation Event 機制及項目修訂逐項評估。</p><p>本工具供商務初篩。正式投資評估、會計估值及合約權利須按項目另行覆核。</p></details>
+</div></div><script>import '../../scripts/construction-ai';</script></BaseLayout>
