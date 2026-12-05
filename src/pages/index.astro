@@ -4,6 +4,11 @@ import { getReaders } from "../data/readers";
 
 const allReaders = await getReaders();
 const readers = allReaders.slice(0, 3);
+const pinnedReaderSlug = "nec-contract-stories-season-01";
+const pinnedReader = allReaders.find((reader) => reader.slug === pinnedReaderSlug);
+const featuredReaders = pinnedReader
+  ? [pinnedReader, ...readers.filter((reader) => reader.slug !== pinnedReaderSlug)]
+  : readers;
 const skoolUrl = "https://www.skool.com/buildscope-learning-lab-1916";
 ---
 
@@ -38,7 +43,7 @@ const skoolUrl = "https://www.skool.com/buildscope-learning-lab-1916";
         <a href="/visual-library/">查看全部圖解 <span aria-hidden="true">→</span></a>
       </div>
       <div class="reader-grid">
-        {readers.map((reader) => (
+        {featuredReaders.map((reader) => (
           <article class="reader-card">
             <a class="reader-cover" href={`/read/${reader.slug}/`} aria-label={`閱讀圖解：${reader.title}`}>
               <img src={reader.slides[0].src} alt={`${reader.title} 圖解封面`} width="1080" height="1350" loading="lazy" />
