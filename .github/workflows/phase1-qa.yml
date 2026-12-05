@@ -34,6 +34,7 @@ jobs:
           npm run test:e2e
           node tests/sop-browser.mjs
           node tests/nec-browser.mjs
+          node tests/construction-ai-browser.mjs
           node tests/learning-lab-browser.mjs
           node tests/english-browser.mjs
         env:

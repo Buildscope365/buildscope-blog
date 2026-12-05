@@ -1,0 +1,155 @@
+#ai-tool {
+  --ink: #112b43;
+  --accent: #ffcf46;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.ai-hero {
+  background: var(--ink);
+  color: white;
+  padding: clamp(28px, 6vw, 76px) 5vw;
+}
+.ai-hero > div,
+.ai-body {
+  max-width: 1050px;
+  margin: auto;
+}
+.ai-hero a,
+.ai-hero em {
+  color: var(--accent);
+  font-style: normal;
+}
+.ai-hero h1 {
+  font-size: clamp(2rem, 6vw, 4.6rem);
+  line-height: 1.04;
+  margin: 20px 0;
+}
+.ai-hero p {
+  max-width: 55ch;
+}
+.ai-body {
+  padding: 24px clamp(12px, 3vw, 32px) 60px;
+}
+.ai-actions,
+.ai-grid,
+.ai-cards,
+.ai-scenarios {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+.ai-actions button,
+#ai-tool button {
+  background: var(--ink);
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  padding: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#ai-tool #calculate,
+#ai-tool #example {
+  background: var(--accent);
+  color: var(--ink);
+}
+#ai-tool details,
+#results > section,
+.ai-scenarios > section {
+  border: 1px solid #cbd4da;
+  border-radius: 8px;
+  padding: clamp(12px, 2vw, 24px);
+  margin: 14px 0;
+  background: white;
+  min-width: 0;
+}
+#ai-tool summary {
+  font-weight: 750;
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+#ai-tool label {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0;
+  color: #324858;
+  font-weight: 600;
+}
+#ai-tool input,
+#ai-tool select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #99aab5;
+  border-radius: 4px;
+  font: inherit;
+  background: white;
+  color: #142c40;
+}
+#ai-tool fieldset {
+  min-width: 0;
+  border: 1px solid #d5dfe5;
+  margin: 12px 0;
+  padding: 12px;
+}
+#ai-tool legend,
+#ai-tool dt {
+  font-weight: 700;
+}
+.ai-cards > div {
+  padding: 14px;
+  background: #f0f4f6;
+}
+.ai-cards dd {
+  margin: 6px 0 0;
+  font-size: 1.1rem;
+}
+#results > section:first-of-type .ai-cards > div:first-child {
+  background: var(--ink);
+  color: white;
+  border-top: 4px solid var(--accent);
+}
+.ai-example,
+#ai-tool small {
+  color: #75500b;
+}
+#results {
+  scroll-margin: 80px;
+}
+#ai-tool input:focus-visible,
+#ai-tool button:focus-visible {
+  outline: 3px solid #c38b00;
+}
+@media print {
+  body:has(#ai-tool) header:not(.ai-hero),
+  body:has(#ai-tool) footer,
+  #ai-tool button,
+  #ai-tool #sensitivity {
+    display: none !important;
+  }
+  #ai-tool details::details-content {
+    display: contents;
+    content-visibility: visible;
+  }
+  #ai-tool .ai-cards > div,
+  #ai-tool label {
+    break-inside: avoid;
+  }
+  #ai-tool input,
+  #ai-tool select {
+    min-height: 0;
+  }
+  #ai-tool .ai-hero {
+    padding: 12px;
+    color: black;
+    background: white;
+  }
+  #ai-tool .ai-hero a {
+    display: none;
+  }
+}
+#ai-tool [aria-invalid="true"] {
+  border: 2px solid #a22d1e;
+}

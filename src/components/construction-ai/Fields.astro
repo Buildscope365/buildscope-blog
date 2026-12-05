@@ -1,0 +1,5 @@
+---
+interface Props { fields:Record<string,string>; prefix?:string }
+const {fields,prefix=''}=Astro.props;
+---
+<div class="ai-grid">{Object.entries(fields).map(([key,label])=><label>{label}<input type="number" step="any" min={['gain','overrun'].includes(key)?-100:0} max={key.endsWith('Cut')?100:undefined} name={prefix+key} /></label>)}</div>
