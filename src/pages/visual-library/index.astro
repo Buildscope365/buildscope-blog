@@ -3,6 +3,11 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getReaders } from "../../data/readers";
 
 const readers = await getReaders();
+const pinnedReaderSlug = "nec-contract-stories-season-01";
+const pinnedReader = readers.find((reader) => reader.slug === pinnedReaderSlug);
+const displayReaders = pinnedReader
+  ? [pinnedReader, ...readers.filter((reader) => reader.slug !== pinnedReaderSlug)]
+  : readers;
 const categories = [...new Map(readers.map((reader) => [reader.category, reader.categoryLabel])).entries()].map(([slug, label]) => ({
   slug,
   label,
@@ -56,7 +61,7 @@ const categories = [...new Map(readers.map((reader) => [reader.category, reader.
         </div>
 
         <div class="visual-grid" data-visual-grid>
-          {readers.map((reader) => (
+          {displayReaders.map((reader) => (
             <article
               class="visual-card"
               data-visual-card
