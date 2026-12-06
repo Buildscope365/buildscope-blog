@@ -12,6 +12,21 @@ const course = "https://www.skool.com/buildscope-learning-lab-1916/classroom/671
 const browser = await chromium.launch({ executablePath: process.env.NEWS_CHROMIUM || undefined });
 if (shots) await mkdir(shots, { recursive: true });
 
+async function checkEditionCards(edition, name) {
+  const featured = edition.locator(`article.featured[data-news-id="${route6Slug}"]`);
+  const phrase = featured.locator("h3 .title-phrase");
+  assert.equal(await phrase.textContent(), "工務工程");
+  assert.equal(await phrase.evaluate(span => getComputedStyle(span).whiteSpace), "nowrap");
+
+  const compact = edition.locator(`article[data-news-id="${slug}"]`);
+  const layout = await compact.evaluate(element => {
+    const thumb = element.querySelector(".visual").getBoundingClientRect();
+    const copy = element.querySelector(".card-copy").getBoundingClientRect();
+    return thumb.width <= 140 && thumb.right < copy.left && Math.abs(thumb.top - copy.top) < 2;
+  });
+  assert.ok(layout, `${name} has its thumbnail beside the copy`);
+}
+
 async function checkCompactRow(row) {
   const cover = row.getByRole("img", { name: /專題圖解第 1 頁/ });
   await cover.scrollIntoViewIfNeeded();
@@ -95,6 +110,7 @@ try {
     };
     await page.goto(base);
     await page.getByRole("button", { name: "只使用必要 Cookie" }).click();
+    await checkEditionCards(page.locator('[data-news-edition][data-news-placement="home"]'), `Homepage ${name}`);
     const feature = page.locator(".home-news article.featured");
     assert.match(await feature.innerText(), /今日工程焦點|精選工程專題/);
     const image = feature.getByRole("img");
@@ -108,17 +124,7 @@ try {
 
     await page.goto(base + "/news/");
     await page.getByRole("heading", { name: "過往工程新聞", exact: true }).waitFor();
-    const hubEdition = page.locator('[data-news-edition][data-news-placement="hub"]');
-    const hubFeature = hubEdition.locator(`article.featured[data-news-id="${route6Slug}"]`);
-    assert.equal(await hubFeature.locator("h3 .title-phrase").textContent(), "工務工程");
-    assert.equal(await hubFeature.locator("h3 .title-phrase").evaluate(span => getComputedStyle(span).whiteSpace), "nowrap");
-    const hubCompact = hubEdition.locator(`article[data-news-id="${slug}"]`);
-    const hubLayout = await hubCompact.evaluate(element => {
-      const thumb = element.querySelector(".visual").getBoundingClientRect();
-      const copy = element.querySelector(".card-copy").getBoundingClientRect();
-      return thumb.width <= 140 && thumb.right < copy.left && Math.abs(thumb.top - copy.top) < 2;
-    });
-    assert.equal(hubLayout, true, `News Hub compact card has its thumbnail beside the copy on ${name}`);
+    await checkEditionCards(page.locator('[data-news-edition][data-news-placement="hub"]'), `News Hub ${name}`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.getByText("選擇月份", { exact: true }).click();
     const december = page.getByRole("link", { name: /^2026-12（\d+ 則）$/ });

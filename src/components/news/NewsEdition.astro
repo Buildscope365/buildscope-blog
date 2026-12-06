@@ -17,8 +17,8 @@ const hasToday = [featured, ...latest].some((item) =>
     {lastUpdate && <span>最近一次新聞內容更新 <time datetime={lastUpdate}>{newsDate(lastUpdate, true)}</time></span>}
   </div>
   <p class="empty" data-no-news hidden={hasToday}>{spotlight ? "今日暫未有新發布新聞，歡迎重溫精選工程專題。" : "暫未有已核實並獲批准發布嘅工程新聞。"}</p>
-  {spotlight && <NewsCard item={spotlight} featured markEdition hub={placement === "hub"} />}
-  {more.length > 0 && <div class="edition-grid">{more.map((item) => <NewsCard item={item} markEdition hub={placement === "hub"} />)}</div>}
+  {spotlight && <NewsCard item={spotlight} featured markEdition />}
+  {more.length > 0 && <div class="edition-grid">{more.map((item) => <NewsCard item={item} markEdition />)}</div>}
 </div>
 <script>
   const formatDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Hong_Kong", dateStyle: "short" });
@@ -52,6 +52,5 @@ const hasToday = [featured, ...latest].some((item) =>
   .dates { display:flex; flex-wrap:wrap; gap:.3rem 1rem; margin-bottom:1rem; color:var(--body); font-size:.86rem; }
   .dates time { font-weight:800; }
   .empty { color:var(--body); border-left:3px solid #ffc107; padding:.55rem .8rem; background:white; }
-  .edition[data-news-placement="hub"] .edition-grid { grid-template-columns:1fr; }
-  .edition-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 275px),1fr)); gap:1rem; margin-top:1rem; }
+  .edition-grid { display:grid; gap:1rem; margin-top:1rem; }
 </style>
