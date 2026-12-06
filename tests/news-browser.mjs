@@ -26,7 +26,7 @@ try {
     assert.equal(await page.locator('a[href="/visual-library/"]').count() > 0, true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, name);
     if (screenshots) await page.locator(".home-news").screenshot({ path: `${screenshots}/home-news-${name}.png` });
-    await page.getByRole("link", { name: "查看每日工程新聞及存檔" }).click();
+    await page.getByRole("link", { name: "瀏覽所有工程新聞" }).click();
     assert.match(await page.title(), /BuildScope Daily Construction News/);
     assert.match(await page.locator("[data-news-today]").innerText(), /^\d{4}-\d{2}-\d{2}$/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, name);
@@ -61,7 +61,7 @@ try {
         await image.evaluate((img) => img.decode());
         assert.equal(await image.evaluate((img) => img.naturalWidth), 1080);
       }
-      assert.equal(await page.locator("[data-news-event=news_classroom_click]").count(), 1);
+      assert.equal(await page.locator("[data-cta-location=news_article][data-news-event=news_classroom_click]").count(), 1);
       assert.equal(await page.locator("[data-news-event=news_source_click]").count(), 1);
       assert.match(await page.locator('script[type="application/ld+json"]').textContent(), /"NewsArticle"/);
       assert.doesNotMatch(await page.content(), /HIDDEN-MEMBER-CONTENT/);

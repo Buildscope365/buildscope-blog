@@ -6,6 +6,8 @@ import type { PublicNews } from "../../data/news-schema";
 interface Props { items: PublicNews[]; placement: "home" | "hub"; headingId: string }
 const { items, placement, headingId } = Astro.props;
 const { featured, latest, lastUpdate, today } = newsEdition(items);
+const spotlight = featured ?? latest[0];
+const more = latest.filter((item) => item !== spotlight);
 const hasToday = [featured, ...latest].some((item) =>
   item && !item.data.release.historical && hkDay(item.data.release.publishedAt) === today);
 ---
@@ -14,9 +16,9 @@ const hasToday = [featured, ...latest].some((item) =>
     <span>香港日期 <time datetime={today} data-news-today>{today}</time></span>
     {lastUpdate && <span>最近一次新聞內容更新 <time datetime={lastUpdate}>{newsDate(lastUpdate, true)}</time></span>}
   </div>
-  <p class="empty" data-no-news hidden={hasToday}>今日暫未有已核實並獲批准發布嘅工程新聞。</p>
-  {featured && <NewsCard item={featured} featured markEdition />}
-  {latest.length > 0 && <div class="edition-grid">{latest.map((item) => <NewsCard item={item} markEdition />)}</div>}
+  <p class="empty" data-no-news hidden={hasToday}>{spotlight ? "今日暫未有新發布新聞，歡迎重溫精選工程專題。" : "暫未有已核實並獲批准發布嘅工程新聞。"}</p>
+  {spotlight && <NewsCard item={spotlight} featured markEdition />}
+  {more.length > 0 && <div class="edition-grid">{more.map((item) => <NewsCard item={item} markEdition />)}</div>}
 </div>
 <script>
   const formatDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Hong_Kong", dateStyle: "short" });
@@ -35,7 +37,7 @@ const hasToday = [featured, ...latest].some((item) =>
         const label = item.querySelector<HTMLElement>("[data-edition-badge]");
         const feature = item.querySelector<HTMLElement>("[data-feature-label]");
         if (label) label.textContent = item.dataset.editionDay === today ? " · 今日收錄" : " · 過往新聞";
-        if (feature) feature.textContent = feature.dataset.featureDay === today ? "今日工程焦點" : "過往工程焦點";
+        if (feature) feature.textContent = feature.dataset.featureDay === today ? "今日工程焦點" : "精選工程專題";
       }
     }
   }

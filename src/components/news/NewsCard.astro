@@ -7,21 +7,23 @@ interface Props { item: PublicNews; featured?: boolean; markEdition?: boolean }
 const { item, featured = false, markEdition = false } = Astro.props;
 const { data } = item;
 const day = hkDay(data.release.publishedAt);
+const current = !data.release.historical && day === hkDay();
+const featuredEvent = featured ? "featured_news_click" : undefined;
 ---
 <article class:list={["news-card", { featured }]} data-news-id={item.id} data-news-category={data.category}
   data-news-region={data.release.region} data-edition-day={markEdition && !data.release.historical ? day : undefined}>
-  {data.release.cover && <NewsCover item={item} />}
+  {data.release.cover ? <a class="visual" href={newsPath(item.id)} aria-label={`查看圖解：${data.title}`} data-news-event={featuredEvent}><NewsCover item={item} /></a> : <a class="visual fallback" href={newsPath(item.id)} data-news-event={featuredEvent}><strong>{data.category}</strong></a>}
   <div class="card-copy">
-    {featured && <p class="feature-label" data-feature-label data-feature-day={day}>{day === hkDay() ? "今日工程焦點" : "過往工程焦點"}</p>}
+    {featured && <p class="feature-label" data-feature-label data-feature-day={data.release.historical ? undefined : day}>{current ? "今日工程焦點" : "精選工程專題"}</p>}
     <p class="meta">{data.category} · 原文 <time datetime={data.release.sourcePublishedOn}>{newsDate(data.release.sourcePublishedOn)}</time>
-      {markEdition && <span data-edition-badge> · {day === hkDay() && !data.release.historical ? "今日收錄" : "過往新聞"}</span>}
+      {markEdition && <span data-edition-badge> · {current ? "今日收錄" : "過往新聞"}</span>}
     </p>
-    <h3><a href={newsPath(item.id)} data-news-event={featured ? "featured_news_click" : undefined}>{data.title}</a></h3>
+    <h3><a href={newsPath(item.id)} data-news-event={featuredEvent}>{data.title}</a></h3>
     <p>{data.summary}</p>
-    {featured && <><p class="insight">{data.release.professionalInsight}</p>
+    {featured && <>
       {data.release.classroom && <p>完整專題已於 BuildScope Learning Lab 發布</p>}
     </>}
-    {featured && <a class="read" href={newsPath(item.id)} data-news-event="featured_news_click">閱讀工程白話文分析 <span aria-hidden="true">→</span></a>}
+    <a class="read" href={newsPath(item.id)} data-news-event={featuredEvent}>閱讀專題分析 <span aria-hidden="true">→</span></a>
   </div>
 </article>
 <style>
@@ -36,4 +38,24 @@ const day = hkDay(data.release.publishedAt);
   a:hover, .read { color:var(--orange-dark); }
   .read { display:inline-block; margin-top:.5rem; font-weight:900; }
   .insight { padding-left:.75rem; border-left:3px solid #ffc107; }
+  .news-card { border-radius:16px; overflow:hidden; box-shadow:0 4px 18px #10243b0d; }
+  .visual { display:grid; place-items:center; background:#10243b; text-decoration:none; min-width:0; }
+  .visual :global(figure) { width:100%; }
+  .visual :global(img) { height:clamp(170px,25vw,280px); object-fit:contain; }
+  .visual :global(figcaption) { color:white; padding:.3rem .6rem; }
+  .fallback { min-height:160px; padding:24px; color:white; gap:12px; align-content:center; text-align:center; }
+  .fallback strong { color:#ffcc00; font-size:1.6rem; }
+  .card-copy > p:not(.meta):not(.feature-label) { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .read { background:#ffcc00; color:#10243b; padding:.65rem 1rem; border-radius:8px; }
+  .featured { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr); background:#10243b; }
+  .featured .card-copy, .featured p, .featured h3 a { color:white; }
+  .featured .feature-label { color:#10243b; }
+  .featured .visual :global(img) { width:auto; max-width:100%; height:auto; max-height:540px; margin-inline:auto; }
+  .featured .card-copy { align-self:center; padding:clamp(20px,4vw,56px); }
+  .featured h3 { font-size:clamp(1.7rem,3.8vw,3rem); }
+  .featured .card-copy > p:not(.meta):not(.feature-label) { display:block; }
+  @media(max-width:640px) {
+    .featured { grid-template-columns:1fr; }
+    .featured .visual :global(img) { max-height:calc((100vw - 28px) * 1.25); }
+  }
 </style>

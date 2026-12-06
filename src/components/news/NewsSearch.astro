@@ -121,7 +121,7 @@ const availableCategories = new Set([...months.values()].flatMap((items) => item
   }
 </script>
 <style>
-  .search { margin-block:2rem; padding:clamp(16px,4vw,30px); border:1px solid var(--line); background:var(--soft); }
+  .search { margin-block:0 1.5rem; border-radius:12px; padding:clamp(16px,4vw,30px); border:1px solid var(--line); background:var(--soft); }
   h2 { margin:0 0 1rem; }
   form { display:flex; flex-wrap:wrap; align-items:end; gap:.8rem; }
   label { display:grid; gap:.35rem; min-width:0; font-weight:800; }
@@ -134,4 +134,5 @@ const availableCategories = new Set([...months.values()].flatMap((items) => item
   .results :global(a) { font-weight:900; text-decoration:underline; }
   .results :global(span) { font-size:.8rem; }
   .results :global(p) { margin:0; color:var(--body); }
+  @media(max-width:640px) { form { display:grid; grid-template-columns:1fr; } input,select { width:100%; } }
 </style>

@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const base = process.env.PREVIEW_URL || "http://127.0.0.1:4321";
+const shots = process.env.EDITORIAL_SCREENSHOTS;
+const slug = "2026-12-01-ura-nec-new-client-charter";
+const title = "市建局都開始用 NEC，QS 仲可以只識做 VO？";
+const course = "https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=82444e71edc94dbc8b22b61322fd5483";
+const browser = await chromium.launch({ executablePath: process.env.NEWS_CHROMIUM || undefined });
+if (shots) await mkdir(shots, { recursive: true });
+
+try {
+  for (const [name, viewport] of [["desktop", { width: 1440, height: 900 }], ["mobile", { width: 390, height: 844 }]]) {
+    const context = await browser.newContext({ viewport });
+    await context.route("https://www.googletagmanager.com/**", route => route.fulfill({ contentType: "application/javascript", body: "" }));
+    const page = await context.newPage();
+    const browserErrors = [];
+    page.on("pageerror", error => browserErrors.push(error.message));
+    const capture = async (target, key) => {
+      if (shots) await target.screenshot({ path: `${shots}/after-${key}-${name}.png`, animations: "disabled" });
+    };
+    await page.goto(base);
+    await page.getByRole("button", { name: "只使用必要 Cookie" }).click();
+    const feature = page.locator(".home-news article.featured");
+    assert.match(await feature.innerText(), /精選工程專題/);
+    const image = feature.getByRole("img", { name: /專題圖解第 1 頁/ });
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate(img => img.decode());
+    const ratio = await image.evaluate(img => [img.naturalWidth, img.naturalHeight, img.clientWidth / img.clientHeight]);
+    assert.deepEqual(ratio.slice(0, 2), [1229, 1536]);
+    assert.ok(Math.abs(ratio[2] - 1229 / 1536) < 0.015, "The complete image keeps its source aspect ratio");
+    const staticHeader = await page.addStyleTag({ content: ".site-header { position: static !important; }" });
+    await capture(page.locator(".home-news"), "home");
+    await staticHeader.evaluate(element => element.remove());
+
+    await page.goto(base + "/news/");
+    const form = page.getByRole("search");
+    await form.getByLabel("分類").selectOption("NEC及合約管理");
+    await form.getByLabel("關鍵字").fill("KC-017");
+    await form.getByRole("button", { name: "搜尋", exact: true }).click();
+    await page.getByRole("status").filter({ hasText: "共 1 則" }).waitFor();
+    const hubHeader = await page.addStyleTag({ content: ".site-header { position: static !important; }" });
+    await capture(page.locator("main"), "hub");
+    await hubHeader.evaluate(element => element.remove());
+    await page.getByRole("list", { name: "新聞搜尋結果" }).getByRole("link", { name: title }).click();
+    const article = page.locator("[data-news-page=article]");
+    const sticky = page.locator("[data-sticky-learning]");
+    const summary = page.getByRole("heading", { name: "30秒掌握新聞重點" });
+    await summary.waitFor();
+    assert.equal(await sticky.isVisible(), false);
+    const articleHeader = await page.addStyleTag({ content: ".site-header { position: static !important; }" });
+    await capture(article, "article");
+    await articleHeader.evaluate(element => element.remove());
+
+    const goToProgress = fraction => article.evaluate((element, value) => {
+      const bounds = element.getBoundingClientRect();
+      scrollTo(0, scrollY + bounds.top + (bounds.height - innerHeight) * value);
+    }, fraction);
+    await goToProgress(0.35);
+    await sticky.waitFor({ state: "hidden" });
+    await goToProgress(0.46);
+    if (name === "mobile") {
+      await sticky.waitFor({ state: "visible" });
+      await capture(page, "sticky");
+      await page.getByRole("button", { name: "Cookie 設定" }).click();
+      await sticky.waitFor({ state: "hidden" });
+      await page.getByRole("button", { name: "接受分析 Cookie" }).click();
+      await sticky.waitFor({ state: "visible" });
+      await page.evaluate(() => document.addEventListener("click", event => {
+        if (event.target instanceof Element && event.target.closest("[data-sticky-learning] a")) event.preventDefault();
+      }));
+      await sticky.getByRole("link").click();
+      await page.waitForFunction(() => window.dataLayer?.some(row => row[1] === "news_learning_lab_click" && row[2]?.cta_location === "news_article_sticky"));
+      const cookie = await page.getByRole("button", { name: "Cookie 設定" }).boundingBox();
+      const bar = await sticky.boundingBox();
+      assert.ok(bar.y + bar.height < cookie.y);
+      await page.locator("[data-news-article-cta]").scrollIntoViewIfNeeded();
+      await sticky.waitFor({ state: "hidden" });
+      await goToProgress(0.46);
+      await sticky.waitFor({ state: "visible" });
+      await sticky.getByRole("button", { name: "關閉延伸學習提示" }).click();
+      await sticky.waitFor({ state: "hidden" });
+      await page.reload();
+      await goToProgress(0.46);
+      await sticky.waitFor({ state: "hidden" });
+    } else {
+      await sticky.waitFor({ state: "hidden" });
+    }
+
+    const check = page.getByRole("region", { name: /Knowledge Check/ });
+    const details = check.locator("details");
+    assert.equal(await details.count(), 2);
+    await details.first().locator("summary").focus();
+    await details.first().locator("summary").press("Enter");
+    await details.nth(1).locator("summary").click();
+    assert.match(await details.first().innerText(), /CE 通知另有程序/);
+    assert.match(await details.nth(1).innerText(), /2026 年 8 月批出/);
+    await capture(check, "knowledge");
+    const showcase = page.getByRole("region", { name: "教材展示" });
+    assert.match(await showcase.innerText(), /Programme 同工序介面/);
+    assert.equal(await showcase.getByRole("link", { name: /探索 BuildScope Learning Lab/ }).getAttribute("href"),
+      "https://www.skool.com/buildscope-learning-lab-1916");
+    assert.equal(await page.getByRole("link", { name: /會員課堂（需登入）/ }).getAttribute("href"), course);
+    await capture(showcase, "showcase");
+
+    if (name === "desktop") {
+      await page.getByRole("button", { name: "Cookie 設定" }).click();
+      await page.getByRole("button", { name: "接受分析 Cookie" }).click();
+    }
+    await page.evaluate(() => document.addEventListener("click", event => {
+      if (event.target instanceof Element && event.target.closest("[data-news-article-cta] a")) event.preventDefault();
+    }));
+    await showcase.getByRole("link", { name: /探索 BuildScope Learning Lab/ }).click();
+    await page.waitForFunction(() => window.dataLayer?.some(row => row[1] === "news_learning_lab_click" && row[2]?.cta_location === "news_article"));
+    const lastPageEvent = await page.evaluate(() => [...window.dataLayer].filter(row => row[1] === "news_learning_lab_click" && row[2]?.cta_location === "news_article").length);
+    assert.equal(lastPageEvent, 1);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    for (const path of [`/images/news/${slug}/04.webp`, `/images/news/${slug}/complete.pdf`, "/news/northern-metropolis-procurement/"]) {
+      assert.equal((await page.request.get(base + path)).status(), 404);
+    }
+    assert.deepEqual(browserErrors, []);
+    await context.close();
+    console.log(`Editorial v1.1 ${name} PASS`);
+  }
+} finally {
+  await browser.close();
+}
