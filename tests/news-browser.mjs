@@ -34,9 +34,13 @@ try {
     assert.equal(requested.some((url) => url.includes("/news/search/")), false, "No archive downloaded on page load");
     assert.match(await page.getByRole("link", { name: /探索 BuildScope Learning Lab/ }).last().getAttribute("href"), /\/buildscope-learning-lab-1916$/);
 
+    await page.getByRole("button", { name: "Cookie 設定" }).click();
+    await page.getByRole("button", { name: "接受分析 Cookie" }).click();
+    await page.waitForFunction(() => window.dataLayer?.some((row) => row[1] === "news_hub_view"));
+    const hubViews = await page.evaluate(() => window.dataLayer?.filter((row) => row[1] === "news_hub_view").length);
+    assert.equal(hubViews, 1, "Record the hub view once after consent is first granted");
+
     if (fixture) {
-      await page.getByRole("button", { name: "Cookie 設定" }).click();
-      await page.getByRole("button", { name: "接受分析 Cookie" }).click();
       const form = page.getByRole("search");
       await form.getByLabel("分類").selectOption("NEC及合約管理");
       await form.getByLabel("原文月份").selectOption("2026-12");

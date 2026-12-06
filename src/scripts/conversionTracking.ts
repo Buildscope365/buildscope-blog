@@ -279,6 +279,7 @@ function setConsent(status: ConsentStatus): void {
   if (status === "granted") {
     captureCampaignAttribution();
     loadGoogleAnalytics();
+    window.dispatchEvent(new Event("buildscope:analytics-consent-changed"));
     return;
   }
 
@@ -297,6 +298,7 @@ function setConsent(status: ConsentStatus): void {
     document.cookie = `${name}=; Max-Age=0; path=/; domain=${window.location.hostname}; SameSite=Lax`;
     document.cookie = `${name}=; Max-Age=0; path=/; domain=.${window.location.hostname}; SameSite=Lax`;
   });
+  window.dispatchEvent(new Event("buildscope:analytics-consent-changed"));
 }
 
 function inferCtaLocation(link: HTMLAnchorElement): string {

@@ -24,7 +24,7 @@
       recorded = true;
     }
     recordView();
-    document.querySelector("[data-analytics-accept]")?.addEventListener("click", () => queueMicrotask(recordView));
+    window.addEventListener("buildscope:analytics-consent-changed", recordView);
   }
 
   document.addEventListener("click", (event) => {
@@ -50,8 +50,9 @@
       if (!images || !viewed || window.BuildScopeAnalytics?.getConsent() !== "granted") return;
       trackConversionEvent("news_preview_view", articleContext(images));
       observer.disconnect();
+      window.removeEventListener("buildscope:analytics-consent-changed", recordPreview);
     }
     observer.observe(images);
-    document.querySelector("[data-analytics-accept]")?.addEventListener("click", () => queueMicrotask(recordPreview), { once: true });
+    window.addEventListener("buildscope:analytics-consent-changed", recordPreview);
   }
 </script>
