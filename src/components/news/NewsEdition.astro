@@ -7,7 +7,7 @@ interface Props { items: PublicNews[]; placement: "home" | "hub"; headingId: str
 const { items, placement, headingId } = Astro.props;
 const { featured, latest, lastUpdate, today } = newsEdition(items);
 const spotlight = featured ?? latest[0];
-const more = latest.filter((item) => item !== spotlight);
+const more = placement === "hub" ? latest.filter((item) => item !== spotlight) : [];
 const hasToday = [featured, ...latest].some((item) =>
   item && !item.data.release.historical && hkDay(item.data.release.publishedAt) === today);
 ---

@@ -12,12 +12,14 @@ const course = "https://www.skool.com/buildscope-learning-lab-1916/classroom/671
 const browser = await chromium.launch({ executablePath: process.env.NEWS_CHROMIUM || undefined });
 if (shots) await mkdir(shots, { recursive: true });
 
-async function checkEditionCards(edition, name) {
+async function checkFeaturedTitle(edition) {
   const featured = edition.locator(`article.featured[data-news-id="${route6Slug}"]`);
   const phrase = featured.locator("h3 .title-phrase");
   assert.equal(await phrase.textContent(), "工務工程");
   assert.equal(await phrase.evaluate(span => getComputedStyle(span).whiteSpace), "nowrap");
+}
 
+async function checkCompactEditionCard(edition, name) {
   const compact = edition.locator(`article[data-news-id="${slug}"]`);
   const layout = await compact.evaluate(element => {
     const thumb = element.querySelector(".visual").getBoundingClientRect();
@@ -110,7 +112,10 @@ try {
     };
     await page.goto(base);
     await page.getByRole("button", { name: "只使用必要 Cookie" }).click();
-    await checkEditionCards(page.locator('[data-news-edition][data-news-placement="home"]'), `Homepage ${name}`);
+    const homeEdition = page.locator('[data-news-edition][data-news-placement="home"]');
+    await checkFeaturedTitle(homeEdition);
+    assert.equal(await homeEdition.locator("article[data-news-id]").count(), 1);
+    assert.equal(await page.getByRole("link", { name: "瀏覽所有工程新聞" }).getAttribute("href"), "/news/");
     const feature = page.locator(".home-news article.featured");
     assert.match(await feature.innerText(), /今日工程焦點|精選工程專題/);
     const image = feature.getByRole("img");
@@ -124,7 +129,9 @@ try {
 
     await page.goto(base + "/news/");
     await page.getByRole("heading", { name: "過往工程新聞", exact: true }).waitFor();
-    await checkEditionCards(page.locator('[data-news-edition][data-news-placement="hub"]'), `News Hub ${name}`);
+    const hubEdition = page.locator('[data-news-edition][data-news-placement="hub"]');
+    await checkFeaturedTitle(hubEdition);
+    await checkCompactEditionCard(hubEdition, `News Hub ${name}`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.getByText("選擇月份", { exact: true }).click();
     const december = page.getByRole("link", { name: /^2026-12（\d+ 則）$/ });
