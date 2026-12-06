@@ -9,8 +9,10 @@ const { placement, classroom } = Astro.props;
 ---
 <aside class="news-learning" data-news-placement={placement}>
   <div>
+    <p class="brand">BUILDSCOPE LEARNING LAB · READ · LEARN · APPLY</p>
     <h2>{classroom ? "唔止知道發生咩事，更要知道返工點樣用。" : "睇新聞，更要識應用。"}</h2>
     <p>{classroom ? classroom.title : "由行業資訊，到專業知識，再到實務應用。探索工程圖解、合約知識、實務工具及專業學習內容。"}</p>
+    {classroom && <ul>{classroom.contents.map((content) => <li>{content}</li>)}</ul>}
   </div>
   <a
     href={classroom?.url ?? learningLabUrl}
@@ -27,4 +29,10 @@ const { placement, classroom } = Astro.props;
   .news-learning p { margin:0; max-width:42rem; }
   .news-learning a { background:#0a1931; color:#fff; font-weight:900; padding:.7rem 1rem; text-decoration:none; }
   .news-learning a:hover { color:#ffc107; }
+  .news-learning { background:#10243b; color:white; border-radius:16px; }
+  .news-learning h2,.news-learning p,.news-learning li { color:white; }
+  .news-learning .brand { color:#ffcc00; font-size:.75rem; font-weight:800; letter-spacing:.06em; margin-bottom:.7rem; }
+  .news-learning a { background:#ffcc00; color:#10243b; border-radius:8px; min-height:44px; }
+  .news-learning a:hover { color:#10243b; background:#ffe17a; }
+  @media(max-width:640px) { .news-learning a { width:100%; text-align:center; } }
 </style>
