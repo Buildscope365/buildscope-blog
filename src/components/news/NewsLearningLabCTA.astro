@@ -1,0 +1,30 @@
+---
+import { learningLabUrl, type PublicNews } from "../../data/news-schema";
+
+interface Props {
+  placement: "home" | "hub" | "article";
+  classroom?: PublicNews["data"]["release"]["classroom"];
+}
+const { placement, classroom } = Astro.props;
+---
+<aside class="news-learning" data-news-placement={placement}>
+  <div>
+    <h2>{classroom ? "唔止知道發生咩事，更要知道返工點樣用。" : "睇新聞，更要識應用。"}</h2>
+    <p>{classroom ? classroom.title : "由行業資訊，到專業知識，再到實務應用。探索工程圖解、合約知識、實務工具及專業學習內容。"}</p>
+  </div>
+  <a
+    href={classroom?.url ?? learningLabUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-news-event={classroom ? "news_classroom_click" : "news_learning_lab_click"}
+    data-cta-location={`news_${placement}`}
+    data-destination-type={classroom ? "classroom" : "learning_lab"}
+  >{classroom ? "繼續學習完整專題" : "探索 BuildScope Learning Lab"} <span aria-hidden="true">↗</span></a>
+</aside>
+<style>
+  .news-learning { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem 2rem; background:#fff6d7; color:#0a1931; padding:clamp(20px,4vw,36px); margin-block:2rem 0; }
+  .news-learning h2 { font-size:clamp(1.15rem,2.7vw,1.8rem); margin:0 0 .45rem; line-height:1.35; }
+  .news-learning p { margin:0; max-width:42rem; }
+  .news-learning a { background:#0a1931; color:#fff; font-weight:900; padding:.7rem 1rem; text-decoration:none; }
+  .news-learning a:hover { color:#ffc107; }
+</style>

@@ -1,19 +1,51 @@
-import { readdir, readFile } from 'node:fs/promises';
-import path from 'node:path';
-const dir='src/content/news';
-const files=(await readdir(dir,{recursive:true})).filter(x=>x.endsWith('.md'));
-const seen=new Map();
-let errors=0;
-for(const file of files){
- const contents=await readFile(path.join(dir,file),'utf8');
- const front=contents.match(/^---\r?\n([\s\S]*?)\r?\n---/);
- if(!front){console.error(file,'missing frontmatter');errors++;continue;}
- const field=k=>front[1].match(new RegExp('^'+k+':\\s*(.*)$','m'))?.[1]?.trim().replace(/^["']|["']$/g,'');
- if(!file.startsWith('agent-'))continue;
- for(const k of ['title','summary','date','category','sourceName','sourceUrl','draft'])if(!field(k)){console.error(file,'missing',k);errors++;}
- try{const u=new URL(field('sourceUrl'));if(u.protocol!=='https:')throw Error();u.hash='';for(const k of [...u.searchParams.keys()])if(k.startsWith('utm_'))u.searchParams.delete(k);const key=u.toString();if(seen.has(key)){console.error(file,'duplicate source',seen.get(key));errors++;}seen.set(key,file);}catch{console.error(file,'invalid source URL');errors++;}
- if(!['true','false'].includes(field('draft'))){errors++;}
- if(field('draft')==='false' && process.env.NEWS_PUBLICATION_ENABLED!=='true'){console.error(file,'publication gate closed');errors++;}
- for(const heading of ['發生咩事','同工程人有咩關係','工程白話文觀點','今日小行動','原文來源'])if(!contents.includes(heading)){console.error(file,'missing section',heading);errors++;}
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import { parse } from "yaml";
+import { canonicalSource, newsSchema, validateNewsRecords } from "../../src/data/news-schema.ts";
+
+const directory = "src/content/news";
+const files = (await readdir(directory, { recursive: true })).filter((name) => /\.mdx?$/.test(name));
+const records = [];
+const agentSources = new Map();
+const errors = [];
+
+for (const file of files) {
+  try {
+    const content = await readFile(path.join(directory, file), "utf8");
+    const frontmatter = content.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+    if (!frontmatter) throw new Error("Missing frontmatter");
+    const raw = parse(frontmatter[1]);
+    const data = newsSchema.parse(raw);
+    const id = file.replace(/\.mdx?$/, "");
+    records.push({ id, data });
+    if (!id.startsWith("agent-")) continue;
+
+    if (!data.sourceName || !data.sourceUrl || typeof raw.draft !== "boolean") {
+      throw new Error("Agent entries require a source and explicit draft status");
+    }
+
+    const source = canonicalSource(data.sourceUrl);
+    const previous = agentSources.get(source);
+    if (previous) throw new Error(`Duplicate agent source with ${previous}`);
+    agentSources.set(source, file);
+
+    if (data.draft) {
+      for (const heading of ["發生咩事", "同工程人有咩關係", "工程白話文觀點", "今日小行動", "原文來源"]) {
+        if (!content.slice(frontmatter[0].length).includes(heading)) throw new Error(`Missing section: ${heading}`);
+      }
+    } else if (process.env.NEWS_PUBLICATION_ENABLED !== "true") {
+      throw new Error("Agent publication gate closed");
+    }
+  } catch (error) {
+    errors.push(`${file}: ${error.message}`);
+  }
 }
-console.log('News validation:',errors,'errors');process.exitCode=errors?1:0;
+
+try {
+  const released = validateNewsRecords(records);
+  console.log(`News validation: ${released.length} eligible public entries / ${records.length} records`);
+} catch (error) {
+  errors.push(error.message);
+}
+for (const error of errors) console.error(error);
+if (errors.length) process.exitCode = 1;

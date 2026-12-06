@@ -1,0 +1,43 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import NewsAnalytics from "../../../components/news/NewsAnalytics.astro";
+import NewsCard from "../../../components/news/NewsCard.astro";
+import { archiveByMonth, getPublicNews } from "../../../data/news";
+import type { PublicNews } from "../../../data/news-schema";
+
+export async function getStaticPaths() {
+  const pageSize = 12;
+  const months = archiveByMonth(await getPublicNews());
+  return [...months].flatMap(([month, entries]) => {
+    const total = Math.ceil(entries.length / pageSize);
+    return Array.from({ length: total }, (_, offset) => ({
+      params: { archive: offset === 0 ? month : `${month}/${offset + 1}` },
+      props: { month, items: entries.slice(offset * pageSize, (offset + 1) * pageSize), page: offset + 1, total },
+    }));
+  });
+}
+interface Props { month: string; items: PublicNews[]; page: number; total: number }
+const { month, items, page, total } = Astro.props;
+const pageUrl = (number: number) => `/news/archive/${month}/${number > 1 ? `${number}/` : ""}`;
+---
+<BaseLayout title={`${month} 工程新聞存檔・第 ${page} 頁｜BuildScope`} description={`按原文發布月份查閱 ${month} 已核實工程新聞。第 ${page} 頁。`} noindex>
+  <header class="page-hero" data-news-page="archive" data-news-placement="archive"><div class="container">
+    <a href="/news/#news-archive">← 新聞存檔</a>
+    <h1>{month} 工程新聞</h1>
+    <p>按原文發布月份查閱 · 第 {page} / {total} 頁</p>
+  </div></header>
+  <div class="container archive">
+    <div class="grid" data-news-placement="archive">{items.map((item) => <NewsCard item={item} />)}</div>
+    {total > 1 && <nav aria-label="新聞存檔分頁">
+      {page > 1 && <a rel="prev" href={pageUrl(page - 1)}>← 上一頁</a>}
+      {page < total && <a rel="next" href={pageUrl(page + 1)}>下一頁 →</a>}
+    </nav>}
+  </div>
+  <NewsAnalytics />
+</BaseLayout>
+<style>
+  .archive { padding-block:clamp(25px,5vw,60px); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 300px),1fr)); gap:1rem; }
+  nav { display:flex; gap:1.6rem; margin-top:1.5rem; }
+  nav a { text-decoration:underline; }
+</style>

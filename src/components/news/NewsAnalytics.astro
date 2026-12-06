@@ -1,0 +1,58 @@
+<script>
+  import { initializeAnalytics, trackConversionEvent, type ConversionEventName } from "../../scripts/conversionTracking";
+
+  initializeAnalytics();
+
+  function articleContext(element: HTMLElement) {
+    const article = element.closest<HTMLElement>("[data-news-id]");
+    return {
+      article_id: article?.dataset.newsId,
+      article_slug: article?.dataset.newsId,
+      article_category: article?.dataset.newsCategory,
+      article_region: article?.dataset.newsRegion,
+      placement: element.closest<HTMLElement>("[data-news-placement]")?.dataset.newsPlacement,
+    };
+  }
+
+  const page = document.querySelector<HTMLElement>("[data-news-page]");
+  if (page) {
+    const name = page.dataset.newsPage === "article" ? "news_article_view" : "news_hub_view";
+    let recorded = false;
+    function recordView() {
+      if (!page || recorded || window.BuildScopeAnalytics?.getConsent() !== "granted") return;
+      trackConversionEvent(name, articleContext(page));
+      recorded = true;
+    }
+    recordView();
+    window.addEventListener("buildscope:analytics-consent-changed", recordView);
+  }
+
+  document.addEventListener("click", (event) => {
+    const link = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-news-event]") : null;
+    if (!link) return;
+    trackConversionEvent(link.dataset.newsEvent as ConversionEventName, {
+      ...articleContext(link),
+      cta_location: link.dataset.ctaLocation,
+      destination_type: link.dataset.destinationType,
+      resource_id: link.dataset.newsResource,
+      is_featured: link.dataset.newsEvent === "featured_news_click" ? true : undefined,
+    });
+  });
+
+  const images = document.querySelector<HTMLElement>("[data-news-preview]");
+  if (images && "IntersectionObserver" in window) {
+    let viewed = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      viewed = entry.isIntersecting;
+      recordPreview();
+    }, { threshold: 0.1 });
+    function recordPreview() {
+      if (!images || !viewed || window.BuildScopeAnalytics?.getConsent() !== "granted") return;
+      trackConversionEvent("news_preview_view", articleContext(images));
+      observer.disconnect();
+      window.removeEventListener("buildscope:analytics-consent-changed", recordPreview);
+    }
+    observer.observe(images);
+    window.addEventListener("buildscope:analytics-consent-changed", recordPreview);
+  }
+</script>

@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { newsSchema } from "./data/news-schema";
 
 const blog = defineCollection({
   loader: glob({ base: "./src/content/blog", pattern: "**/*.{md,mdx}" }),
@@ -32,17 +33,7 @@ const blog = defineCollection({
 
 const news = defineCollection({
   loader: glob({ base: "./src/content/news", pattern: "**/*.{md,mdx}" }),
-  schema: z.object({
-    title: z.string(),
-    summary: z.string(),
-    date: z.coerce.date(),
-    category: z.string(),
-    sourceName: z.string().optional(),
-    sourceUrl: z.url().optional().or(z.literal("")),
-    coverImage: z.string().optional(),
-    featured: z.boolean().default(false),
-    draft: z.boolean().default(false),
-  }),
+  schema: newsSchema,
 });
 
 const templates = defineCollection({

@@ -270,7 +270,7 @@ collections:
       - { label: "來源網址", name: "sourceUrl", widget: "string", required: false }
       - { label: "封面圖片", name: "coverImage", widget: "image", required: false }
       - { label: "首頁精選", name: "featured", widget: "boolean", default: false }
-      - { label: "草稿（不公開）", name: "draft", widget: "boolean", default: false }
+      - { label: "草稿（不公開）", name: "draft", widget: "boolean", default: true }
       - { label: "新聞內容／編輯摘要", name: "body", widget: "markdown" }
 
   - name: "templates"

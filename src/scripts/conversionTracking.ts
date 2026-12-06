@@ -13,12 +13,29 @@ export type ConversionEventName =
   | "english_product_view"
   | "english_gumroad_click"
   | "english_resource_download"
-  | "english_newsletter_signup";
+  | "english_newsletter_signup"
+  | "news_hub_view"
+  | "news_article_view"
+  | "featured_news_click"
+  | "news_category_select"
+  | "news_search"
+  | "news_preview_view"
+  | "news_source_click"
+  | "news_learning_lab_click"
+  | "news_classroom_click"
+  | "news_related_resource_click";
 
 export type ConsentStatus = "granted" | "denied";
 
 export type ConversionEventParameters = {
   site_edition?: "english";
+  article_id?: string;
+  article_slug?: string;
+  article_category?: string;
+  article_region?: string;
+  placement?: string;
+  is_featured?: boolean;
+  resource_id?: string;
   content_id?: string;
   content_title?: string;
   content_category?: string;
@@ -262,6 +279,7 @@ function setConsent(status: ConsentStatus): void {
   if (status === "granted") {
     captureCampaignAttribution();
     loadGoogleAnalytics();
+    window.dispatchEvent(new Event("buildscope:analytics-consent-changed"));
     return;
   }
 
@@ -280,6 +298,7 @@ function setConsent(status: ConsentStatus): void {
     document.cookie = `${name}=; Max-Age=0; path=/; domain=${window.location.hostname}; SameSite=Lax`;
     document.cookie = `${name}=; Max-Age=0; path=/; domain=.${window.location.hostname}; SameSite=Lax`;
   });
+  window.dispatchEvent(new Event("buildscope:analytics-consent-changed"));
 }
 
 function inferCtaLocation(link: HTMLAnchorElement): string {

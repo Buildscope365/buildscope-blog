@@ -1,0 +1,137 @@
+---
+import { newsCategories, type PublicNews } from "../../data/news-schema";
+
+interface Props { months: Map<string, PublicNews[]> }
+const { months } = Astro.props;
+const availableCategories = new Set([...months.values()].flatMap((items) => items.map(({ data }) => data.category)));
+---
+{months.size > 0 && (
+  <section class="search" aria-labelledby="news-search-heading" data-news-search hidden>
+    <h2 id="news-search-heading">搜尋新聞</h2>
+    <form role="search">
+      <label>關鍵字 <input name="keyword" type="search" maxlength="100" placeholder="例如 NEC、BIM" /></label>
+      <label>分類 <select name="category"><option value="">全部分類</option>
+        {newsCategories.filter((category) => availableCategories.has(category)).map((category) => <option>{category}</option>)}
+      </select></label>
+      <label>原文月份 <select name="month"><option value="">全部月份</option>
+        {[...months.keys()].map((month) => <option>{month}</option>)}
+      </select></label>
+      <button type="submit">搜尋</button>
+    </form>
+    <p role="status" aria-live="polite"></p>
+    <ul class="results" aria-label="新聞搜尋結果"></ul>
+    <button type="button" data-more hidden>顯示更多結果</button>
+  </section>
+)}
+<script>
+  import { trackConversionEvent } from "../../scripts/conversionTracking";
+
+  type SearchItem = {
+    href: string; title: string; summary: string; category: string; sourcePublishedOn: string;
+    searchText: string;
+  };
+
+  const root = document.querySelector<HTMLElement>("[data-news-search]");
+  const form = root?.querySelector("form");
+  const list = root?.querySelector("ul");
+  const status = root?.querySelector<HTMLElement>("[role=status]");
+  const more = root?.querySelector<HTMLButtonElement>("[data-more]");
+  const monthSelect = form?.querySelector('[name="month"]') as unknown as HTMLSelectElement | undefined;
+  const categorySelect = form?.querySelector('[name="category"]') as unknown as HTMLSelectElement | undefined;
+  if (root && form && list && status && more && monthSelect && categorySelect) {
+    const cache = new Map<string, Promise<SearchItem[]>>();
+    let activeRequest = 0;
+    let results: SearchItem[] = [];
+    let shown = 0;
+    root.hidden = false;
+
+    function loadMonth(month: string) {
+      let loaded = cache.get(month);
+      if (!loaded) {
+        loaded = fetch(`/news/search/${month}.json`).then((response) => {
+          if (!response.ok) throw new Error("News search unavailable");
+          return response.json() as Promise<SearchItem[]>;
+        }).catch((error) => {
+          cache.delete(month);
+          throw error;
+        });
+        cache.set(month, loaded);
+      }
+      return loaded;
+    }
+
+    function showNext() {
+      if (!list || !more || !status) return;
+      for (const result of results.slice(shown, shown + 12)) {
+        const row = document.createElement("li");
+        const meta = document.createElement("span");
+        const link = document.createElement("a");
+        const summary = document.createElement("p");
+        meta.textContent = `${result.sourcePublishedOn} · ${result.category}`;
+        link.href = result.href;
+        link.textContent = result.title;
+        summary.textContent = result.summary;
+        row.appendChild(meta);
+        row.appendChild(link);
+        row.appendChild(summary);
+        list.appendChild(row);
+      }
+      shown = Math.min(shown + 12, results.length);
+      more.hidden = shown === results.length;
+      status.textContent = results.length ? `共 ${results.length} 則，顯示 ${shown} 則。` : "搵唔到符合條件嘅新聞。";
+    }
+
+    async function search() {
+      if (!form || !list || !more || !status || !monthSelect || !categorySelect) return;
+      const request = ++activeRequest;
+      const query = String(new FormData(form).get("keyword") ?? "").trim().normalize("NFKC").toLowerCase();
+      const category = categorySelect.value;
+      const months = monthSelect.value ? [monthSelect.value] : Array.from(monthSelect.options).map((option) => option.value).filter(Boolean);
+      list.replaceChildren();
+      more.hidden = true;
+      status.textContent = "搜尋中…";
+      try {
+        const items: SearchItem[] = [];
+        // Request bounded groups so a long archive doesn't create a burst of network requests.
+        for (let offset = 0; offset < months.length && request === activeRequest; offset += 6) {
+          const grouped = await Promise.all(months.slice(offset, offset + 6).map(loadMonth));
+          items.push(...grouped.flat());
+        }
+        if (request !== activeRequest) return;
+        results = items.filter((item) => (!category || item.category === category) && (!query || query.split(/\s+/).every((word) => item.searchText.includes(word))));
+        shown = 0;
+        showNext();
+        const parameters = { selected_category: category || undefined, result_count: results.length, placement: "hub" };
+        trackConversionEvent("news_search", { ...parameters, search_term_length: query.length, search_type: query ? "text" : category ? "category" : undefined });
+      } catch {
+        if (request === activeRequest) status.textContent = "暫時未能搜尋。可以重試，或者按月份瀏覽新聞存檔。";
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      void search();
+    });
+    categorySelect.addEventListener("change", () => {
+      trackConversionEvent("news_category_select", { selected_category: categorySelect.value || undefined, placement: "hub" });
+      void search();
+    });
+    monthSelect.addEventListener("change", () => void search());
+    more.addEventListener("click", showNext);
+  }
+</script>
+<style>
+  .search { margin-block:2rem; padding:clamp(16px,4vw,30px); border:1px solid var(--line); background:var(--soft); }
+  h2 { margin:0 0 1rem; }
+  form { display:flex; flex-wrap:wrap; align-items:end; gap:.8rem; }
+  label { display:grid; gap:.35rem; min-width:0; font-weight:800; }
+  input,select,button { min-height:44px; padding:.45rem .7rem; font:inherit; border:1px solid #718096; border-radius:4px; background:white; color:#0a1931; }
+  input { max-width:100%; }
+  button { background:#0a1931; color:#fff; font-weight:900; cursor:pointer; padding-inline:1rem; }
+  .results { list-style:none; padding:0; margin:.6rem 0 1rem; }
+  .results:empty { margin:0; }
+  .results :global(li) { display:grid; gap:.3rem; padding:.7rem 0; border-top:1px solid var(--line); }
+  .results :global(a) { font-weight:900; text-decoration:underline; }
+  .results :global(span) { font-size:.8rem; }
+  .results :global(p) { margin:0; color:var(--body); }
+</style>
