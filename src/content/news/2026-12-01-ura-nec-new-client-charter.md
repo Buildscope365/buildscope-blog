@@ -51,6 +51,7 @@ release:
     - 市建局於 12 月 1 日簽署《香港 NEC 新業主約章》。
     - 首份香港版 NEC 工程合約早於同年 8 月批出，涉及九龍城 KC-017 地盤 B。
     - QS 可由現場風險開始，將 Early Warning、Programme 同同期成本紀錄連起來。
+  knowledgeCheckCtaTitle: 想深入掌握 NEC 合約管理？
   knowledgeCheck:
     - question: 發出 Early Warning 後，如果同一事項可能構成 Compensation Event，仲要做咩？
       answer: 要另行按已簽合約核對 CE 通知責任同時限。Early Warning 用於及早管理風險，CE 通知另有程序。保留兩套紀錄同相關指示。

@@ -87,7 +87,8 @@ const jsonLd = {
           <details><summary>{question}</summary><p>{answer}</p></details>
         ))}
       </section>}
-      {news.knowledgeCheck && <NewsLearningLabCTA placement="article" afterKnowledgeCheck classroom={news.classroom} topic={data.title} />}
+      {news.knowledgeCheck && <NewsLearningLabCTA placement="article" afterKnowledgeCheck heading={news.knowledgeCheckCtaTitle}
+        classroom={news.classroom} topic={data.title} />}
       <section><h2>工程人值得思考的問題</h2>
         <ol>{news.learningQuestions.map((question) => <li>{question}</li>)}</ol>
         <p><strong>今日小行動</strong> {news.todaysAction}</p>

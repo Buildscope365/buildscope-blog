@@ -187,6 +187,7 @@ try {
     assert.match(await details.nth(1).innerText(), /2026 年 8 月批出/);
     assert.equal(await check.locator("a").count(), 0);
     const followup = check.locator("+ [data-news-knowledge-cta]");
+    assert.equal(await followup.getByRole("heading", { name: "想深入掌握 NEC 合約管理？", exact: true }).count(), 1);
     assert.match(await followup.innerText(), /BuildScope Learning Lab/);
     assert.match(await followup.innerText(), /市建局都開始用 NEC/);
     const followupLink = followup.getByRole("link", { name: /探索 BuildScope Learning Lab/ });
