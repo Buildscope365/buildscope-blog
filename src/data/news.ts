@@ -69,3 +69,7 @@ export function archiveByMonth(items: PublicNews[]) {
   }
   return new Map([...months].sort(([a], [b]) => b.localeCompare(a)));
 }
+
+export function archiveMonthCounts(months: Map<string, PublicNews[]>) {
+  return new Map([...months].map(([month, items]) => [month, items.length]));
+}

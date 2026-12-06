@@ -4,7 +4,8 @@ import NewsAnalytics from "../../components/news/NewsAnalytics.astro";
 import NewsEdition from "../../components/news/NewsEdition.astro";
 import NewsLearningLabCTA from "../../components/news/NewsLearningLabCTA.astro";
 import NewsSearch from "../../components/news/NewsSearch.astro";
-import { archiveByMonth, getPublicNews } from "../../data/news";
+import NewsArchiveMonths from "../../components/news/NewsArchiveMonths.astro";
+import { archiveByMonth, archiveMonthCounts, getPublicNews } from "../../data/news";
 import { resourceLinks } from "../../data/news-schema";
 const articles = await getPublicNews();
 const months = archiveByMonth(articles);
@@ -25,10 +26,8 @@ const resources = [resourceLinks["visual-library"], resourceLinks["pocket-guides
       <NewsEdition items={articles} placement="hub" headingId="news-latest" />
     </section>
     <section aria-labelledby="news-archive">
-      <h2 id="news-archive">新聞存檔</h2>
-      {months.size > 0 ? <ul>
-        {[...months].map(([month, items]) => <li><a href={`/news/archive/${month}/`}>{month}（{items.length}則）</a></li>)}
-      </ul> : <p>有獲批准發布嘅文章後，可以按原文發布月份查閱。</p>}
+      <h2 id="news-archive">過往工程新聞</h2>
+      <NewsArchiveMonths months={archiveMonthCounts(months)} />
     </section>
     <section aria-labelledby="news-resources" data-news-placement="hub">
       <h2 id="news-resources">延伸實務資源</h2>
