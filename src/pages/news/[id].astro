@@ -15,7 +15,12 @@ const { item } = Astro.props;
 const { data } = item;
 const news = data.release;
 const cover = news.cover && newsAsset(item.id, "cover.webp");
-const resources = [...new Set(news.relatedResources ?? [])];
+const classroomPrefix = learningLabUrl + "/classroom/";
+const resources = [...new Set(news.relatedResources ?? [])].filter((id) => {
+  const href = resourceLinks[id].href;
+  return !href.startsWith(classroomPrefix) || href === news.classroom?.url;
+});
+const professionalReferences = new Map(news.knowledgeCheck?.map(({ sourceUrl, sourceLabel }) => [sourceUrl, sourceLabel]));
 const readingTime = Math.max(1, Math.ceil([data.summary, ...news.newsFacts, ...news.engineeringImplications,
   news.professionalInsight, ...news.learningQuestions, news.todaysAction].join("").length / 400));
 const canonical = new URL(newsPath(item.id), Astro.site).href;
@@ -78,13 +83,11 @@ const jsonLd = {
       </section>
       {news.knowledgeCheck && <section class="knowledge-check" aria-labelledby="knowledge-check-title">
         <h2 id="knowledge-check-title">Knowledge Check｜你又識幾多？</h2>
-        {news.knowledgeCheck.map(({ question, answer, sourceUrl, sourceLabel }) => (
-          <details><summary>{question}</summary><p>{answer}</p>
-            <a href={sourceUrl} target="_blank" rel="noopener noreferrer" data-news-event="news_source_click"
-              data-cta-location="news_knowledge_check" data-destination-type="original_source">{sourceLabel} ↗</a>
-          </details>
+        {news.knowledgeCheck.map(({ question, answer }) => (
+          <details><summary>{question}</summary><p>{answer}</p></details>
         ))}
       </section>}
+      {news.knowledgeCheck && <NewsLearningLabCTA placement="article" afterKnowledgeCheck classroom={news.classroom} topic={data.title} />}
       <section><h2>工程人值得思考的問題</h2>
         <ol>{news.learningQuestions.map((question) => <li>{question}</li>)}</ol>
         <p><strong>今日小行動</strong> {news.todaysAction}</p>
@@ -103,7 +106,7 @@ const jsonLd = {
       {resources.length > 0 && <section><h2>延伸實務資源</h2><ul>
         {resources.map((id) => {
           const resource = resourceLinks[id];
-          const isClassroom = resource.href.startsWith(learningLabUrl + "/classroom/");
+          const isClassroom = resource.href.startsWith(classroomPrefix);
           return <li><a href={resource.href} target={isClassroom ? "_blank" : undefined}
             rel={isClassroom ? "noopener noreferrer" : undefined}
             data-news-event="news_related_resource_click"
@@ -117,6 +120,13 @@ const jsonLd = {
           data-news-resource="article_public_cover" data-cta-location="news_showcase" data-destination-type="public_preview">重溫公開圖解 ↑</a>}
         <NewsLearningLabCTA placement="article" classroom={news.classroom} topic={news.learningFocus ? data.title : undefined} />
       </section>
+      {professionalReferences.size > 0 && <section class="professional-references" aria-labelledby="news-references-title">
+        <h2 id="news-references-title">專業參考來源</h2>
+        <ul>{[...professionalReferences].map(([url, label]) => (
+          <li><a href={url} target="_blank" rel="noopener noreferrer" data-news-event="news_source_click"
+            data-cta-location="news_professional_references" data-destination-type="original_source">{label} <span aria-hidden="true">↗</span></a></li>
+        ))}</ul>
+      </section>}
       <p class="back-news"><a href="/news/">← 瀏覽更多工程新聞</a></p>
     </div>
     <NewsStickyCTA item={item} />
@@ -151,6 +161,7 @@ const jsonLd = {
   .quick-read h2 { color:#10243b; }
   .knowledge-check details { background:white; border:1px solid #d5dbe2; border-radius:8px; padding:12px; margin-block:10px; }
   .knowledge-check summary { cursor:pointer; font-weight:700; }
+  .news-body .knowledge-check { margin-bottom:1rem; }
   .article-cover { margin-block:0 2rem; scroll-margin-top:6rem; }
   .article-cover :global(img) { width:auto; max-width:100%; max-height:680px; margin-inline:auto; }
   .article-cover :global(figcaption) { text-align:center; }
