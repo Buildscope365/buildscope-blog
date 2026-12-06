@@ -19,11 +19,11 @@ const resources = [resourceLinks["visual-library"], resourceLinks["pocket-guides
     </div>
   </header>
   <div class="container news-content">
+    <NewsSearch months={months} />
     <section aria-labelledby="news-latest">
       <h2 id="news-latest">最新工程新聞</h2>
       <NewsEdition items={articles} placement="hub" headingId="news-latest" />
     </section>
-    <NewsSearch months={months} />
     <section aria-labelledby="news-archive">
       <h2 id="news-archive">新聞存檔</h2>
       {months.size > 0 ? <ul>
@@ -44,4 +44,5 @@ const resources = [resourceLinks["visual-library"], resourceLinks["pocket-guides
   section h2 { margin:0 0 .7rem; }
   ul { list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:.55rem 1rem; }
   li a { text-decoration:underline; text-underline-offset:.2em; }
+  .news-content { max-width:1100px; }
 </style>
