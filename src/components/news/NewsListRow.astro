@@ -1,0 +1,38 @@
+---
+import type { NewsListItem } from "../../data/news-list";
+
+interface Props { item?: NewsListItem; heading?: "h2" | "h3" }
+const { item, heading: Heading = "h3" } = Astro.props;
+const cover = item?.cover;
+---
+<li class="news-list-row">
+  <figure class="row-cover" hidden={Boolean(item && !cover)}>
+    <img src={cover?.src} alt={cover?.alt ?? ""} width={cover?.width} height={cover?.height} loading="lazy" decoding="async" />
+    <figcaption hidden={!cover?.illustrative}>AI概念示意圖，非實際項目照片或設計</figcaption>
+  </figure>
+  <div class="row-copy">
+    <p class="row-meta"><time datetime={item?.sourcePublishedOn}>{item?.sourcePublishedOn}</time> · <span>{item?.category}</span></p>
+    <Heading class="row-title"><a href={item?.href}>{item?.title}</a></Heading>
+    <p class="row-summary">{item?.summary}</p>
+    <p class="row-learning" hidden={!item?.hasVerifiedLearning}>BuildScope Learning Lab · 相關專題教材</p>
+    <a class="row-cta" href={item?.href}><span>閱讀專題</span><span aria-hidden="true"> →</span></a>
+  </div>
+</li>
+
+<style>
+  .news-list-row { min-width:0; display:grid; grid-template-columns:clamp(78px,22vw,148px) minmax(0,1fr); align-items:start; gap:clamp(10px,2.5vw,24px); padding:.85rem 0; border-top:1px solid var(--line); }
+  .news-list-row:has(.row-cover[hidden]) { grid-template-columns:minmax(0,1fr); }
+  .row-cover { margin:0; }
+  .row-cover img { display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:contain; }
+  .row-cover figcaption { margin-top:.3rem; font-size:.65rem; line-height:1.4; }
+  .row-copy { display:grid; align-content:start; gap:.35rem; }
+  .row-copy p, .row-title { margin:0; }
+  .row-title { font-size:clamp(1.05rem,2vw,1.33rem); line-height:1.35; color:#10243b; overflow-wrap:anywhere; }
+  .row-title a:hover { text-decoration:underline; text-underline-offset:.15em; }
+  .row-meta { color:#475569; font-size:.79rem; font-weight:700; }
+  time { white-space:nowrap; }
+  .row-summary { color:var(--body); font-size:.9rem; line-height:1.55; overflow-wrap:anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+  .row-learning { color:#684500; font-size:.78rem; font-weight:800; }
+  .row-cta { justify-self:start; display:inline-flex; gap:.2em; align-items:center; min-height:44px; border-radius:5px; padding:.3rem .65rem; color:#10243b; background:#ffcf38; font-size:.85rem; font-weight:850; }
+  .row-cta:hover { background:#ffe397; }
+</style>

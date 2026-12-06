@@ -10,6 +10,33 @@ const course = "https://www.skool.com/buildscope-learning-lab-1916/classroom/671
 const browser = await chromium.launch({ executablePath: process.env.NEWS_CHROMIUM || undefined });
 if (shots) await mkdir(shots, { recursive: true });
 
+async function checkCompactRow(row) {
+  const cover = row.getByRole("img", { name: /專題圖解第 1 頁/ });
+  await cover.scrollIntoViewIfNeeded();
+  const layout = await cover.evaluate(async image => {
+    await image.decode();
+    const imageBox = image.getBoundingClientRect();
+    const textBox = image.closest("li").querySelector(".row-copy").getBoundingClientRect();
+    return {
+      size: [image.naturalWidth, image.naturalHeight],
+      ratio: imageBox.width / imageBox.height,
+      fit: getComputedStyle(image).objectFit,
+      background: getComputedStyle(image).backgroundColor,
+      leftOfText: imageBox.right < textBox.left,
+    };
+  });
+  assert.deepEqual(layout.size, [1229, 1536]);
+  assert.ok(Math.abs(layout.ratio - 4 / 5) < 0.01);
+  assert.equal(layout.fit, "contain");
+  assert.equal(layout.background, "rgba(0, 0, 0, 0)");
+  assert.equal(layout.leftOfText, true);
+  assert.equal(await row.locator("time").getAttribute("datetime"), "2026-12-01");
+  assert.match(await row.innerText(), /NEC及合約管理/);
+  assert.match(await row.locator(".row-summary").innerText(), /市建局/);
+  assert.equal(await row.getByRole("link", { name: "閱讀專題", exact: true }).getAttribute("href"), `/news/${slug}/`);
+  assert.equal(await row.locator(".row-learning").isVisible(), false);
+}
+
 async function checkNewsNavigation(page, name) {
   const nav = page.getByRole("navigation", { name: name === "mobile" ? "手機導覽" : "主要導覽" });
   if (name === "mobile") await page.getByRole("button", { name: "開啟選單" }).click();
@@ -79,15 +106,33 @@ try {
     await staticHeader.evaluate(element => element.remove());
 
     await page.goto(base + "/news/");
+    await page.getByRole("heading", { name: "過往工程新聞", exact: true }).waitFor();
+    await page.getByText("選擇月份", { exact: true }).click();
+    await page.getByRole("link", { name: "2026-12（1 則）" }).click();
+    await page.waitForURL(base + "/news/archive/2026-12/");
+    await page.getByRole("heading", { name: "過往工程新聞", exact: true }).waitFor();
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://buildscope-blog.com/news/archive/2026-12/");
+    assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex, follow");
+    const archive = page.getByRole("list", { name: "2026-12 工程新聞" });
+    await checkCompactRow(archive.getByRole("listitem"));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await capture(page.locator(".archive"), "archive");
+    await page.locator(".month-select summary").click();
+    assert.equal(await page.getByRole("link", { name: "2026-12（1 則）" }).getAttribute("aria-current"), "true");
+    await page.getByRole("link", { name: /返回每日工程新聞/ }).click();
+
     const form = page.getByRole("search");
     await form.getByLabel("分類").selectOption("NEC及合約管理");
     await form.getByLabel("關鍵字").fill("KC-017");
     await form.getByRole("button", { name: "搜尋", exact: true }).click();
     await page.getByRole("status").filter({ hasText: "共 1 則" }).waitFor();
+    const searchResults = page.getByRole("list", { name: "新聞搜尋結果" });
+    await checkCompactRow(searchResults.getByRole("listitem"));
+    await capture(searchResults, "search-result");
     const hubHeader = await page.addStyleTag({ content: ".site-header { position: static !important; }" });
     await capture(page.locator("main"), "hub");
     await hubHeader.evaluate(element => element.remove());
-    await page.getByRole("list", { name: "新聞搜尋結果" }).getByRole("link", { name: title }).click();
+    await searchResults.getByRole("link", { name: title }).click();
     const article = page.locator("[data-news-page=article]");
     const sticky = page.locator("[data-sticky-learning]");
     const summary = page.getByRole("heading", { name: "30秒掌握新聞重點" });

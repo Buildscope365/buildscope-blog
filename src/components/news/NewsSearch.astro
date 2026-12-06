@@ -1,5 +1,6 @@
 ---
 import { newsCategories, type PublicNews } from "../../data/news-schema";
+import NewsListRow from "./NewsListRow.astro";
 
 interface Props { months: Map<string, PublicNews[]> }
 const { months } = Astro.props;
@@ -20,25 +21,25 @@ const availableCategories = new Set([...months.values()].flatMap((items) => item
     </form>
     <p role="status" aria-live="polite"></p>
     <ul class="results" aria-label="新聞搜尋結果"></ul>
+    <template><NewsListRow /></template>
     <button type="button" data-more hidden>顯示更多結果</button>
   </section>
 )}
 <script>
   import { trackConversionEvent } from "../../scripts/conversionTracking";
+  import type { NewsListItem } from "../../data/news-list";
 
-  type SearchItem = {
-    href: string; title: string; summary: string; category: string; sourcePublishedOn: string;
-    searchText: string;
-  };
+  type SearchItem = NewsListItem & { searchText: string };
 
   const root = document.querySelector<HTMLElement>("[data-news-search]");
   const form = root?.querySelector("form");
   const list = root?.querySelector("ul");
+  const template = root?.querySelector("template");
   const status = root?.querySelector<HTMLElement>("[role=status]");
   const more = root?.querySelector<HTMLButtonElement>("[data-more]");
   const monthSelect = form?.querySelector('[name="month"]') as unknown as HTMLSelectElement | undefined;
   const categorySelect = form?.querySelector('[name="category"]') as unknown as HTMLSelectElement | undefined;
-  if (root && form && list && status && more && monthSelect && categorySelect) {
+  if (root && form && list && template && status && more && monthSelect && categorySelect) {
     const cache = new Map<string, Promise<SearchItem[]>>();
     let activeRequest = 0;
     let results: SearchItem[] = [];
@@ -61,19 +62,29 @@ const availableCategories = new Set([...months.values()].flatMap((items) => item
     }
 
     function showNext() {
-      if (!list || !more || !status) return;
+      if (!list || !template || !more || !status) return;
       for (const result of results.slice(shown, shown + 12)) {
-        const row = document.createElement("li");
-        const meta = document.createElement("span");
-        const link = document.createElement("a");
-        const summary = document.createElement("p");
-        meta.textContent = `${result.sourcePublishedOn} · ${result.category}`;
-        link.href = result.href;
-        link.textContent = result.title;
-        summary.textContent = result.summary;
-        row.appendChild(meta);
-        row.appendChild(link);
-        row.appendChild(summary);
+        const row = template.content.cloneNode(true) as DocumentFragment;
+        const date = row.querySelector("time")!;
+        const title = row.querySelector<HTMLAnchorElement>(".row-title a")!;
+        const cta = row.querySelector<HTMLAnchorElement>(".row-cta")!;
+        date.dateTime = result.sourcePublishedOn;
+        date.textContent = result.sourcePublishedOn;
+        title.href = cta.href = result.href;
+        title.textContent = result.title;
+        row.querySelector(".row-meta span")!.textContent = result.category;
+        row.querySelector(".row-summary")!.textContent = result.summary;
+        row.querySelector<HTMLElement>(".row-learning")!.hidden = !result.hasVerifiedLearning;
+        const figure = row.querySelector("figure")!;
+        figure.hidden = !result.cover;
+        if (result.cover) {
+          const image = figure.querySelector("img")!;
+          image.alt = result.cover.alt;
+          image.width = result.cover.width;
+          image.height = result.cover.height;
+          image.src = result.cover.src;
+          figure.querySelector("figcaption")!.hidden = !result.cover.illustrative;
+        }
         list.appendChild(row);
       }
       shown = Math.min(shown + 12, results.length);
@@ -104,7 +115,7 @@ const availableCategories = new Set([...months.values()].flatMap((items) => item
         const parameters = { selected_category: category || undefined, result_count: results.length, placement: "hub" };
         trackConversionEvent("news_search", { ...parameters, search_term_length: query.length, search_type: query ? "text" : category ? "category" : undefined });
       } catch {
-        if (request === activeRequest) status.textContent = "暫時未能搜尋。可以重試，或者按月份瀏覽新聞存檔。";
+        if (request === activeRequest) status.textContent = "暫時未能搜尋。可以重試，或者按月份瀏覽過往工程新聞。";
       }
     }
 
@@ -130,9 +141,5 @@ const availableCategories = new Set([...months.values()].flatMap((items) => item
   button { background:#0a1931; color:#fff; font-weight:900; cursor:pointer; padding-inline:1rem; }
   .results { list-style:none; padding:0; margin:.6rem 0 1rem; }
   .results:empty { margin:0; }
-  .results :global(li) { display:grid; gap:.3rem; padding:.7rem 0; border-top:1px solid var(--line); }
-  .results :global(a) { font-weight:900; text-decoration:underline; }
-  .results :global(span) { font-size:.8rem; }
-  .results :global(p) { margin:0; color:var(--body); }
   @media(max-width:640px) { form { display:grid; grid-template-columns:1fr; } input,select { width:100%; } }
 </style>
