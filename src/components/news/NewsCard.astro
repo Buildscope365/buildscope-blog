@@ -3,16 +3,16 @@ import NewsCover from "./NewsCover.astro";
 import { hkDay, newsDate, newsPath } from "../../data/news";
 import type { PublicNews } from "../../data/news-schema";
 
-interface Props { item: PublicNews; featured?: boolean; markEdition?: boolean; hub?: boolean }
-const { item, featured = false, markEdition = false, hub = false } = Astro.props;
+interface Props { item: PublicNews; featured?: boolean; markEdition?: boolean }
+const { item, featured = false, markEdition = false } = Astro.props;
 const { data } = item;
 const phrase = "工務工程";
-const phraseStart = hub && featured ? data.title.indexOf(phrase) : -1;
+const phraseStart = featured ? data.title.indexOf(phrase) : -1;
 const day = hkDay(data.release.publishedAt);
 const current = !data.release.historical && day === hkDay();
 const featuredEvent = featured ? "featured_news_click" : undefined;
 ---
-<article class:list={["news-card", { featured, compact: hub && !featured, "hub-featured": hub && featured }]} data-news-id={item.id} data-news-category={data.category}
+<article class:list={["news-card", { featured, compact: !featured }]} data-news-id={item.id} data-news-category={data.category}
   data-news-region={data.release.region} data-edition-day={markEdition && !data.release.historical ? day : undefined}>
   {data.release.cover ? <a class="visual" href={newsPath(item.id)} aria-label={`查看圖解：${data.title}`} data-news-event={featuredEvent}><NewsCover item={item} /></a> : <a class="visual fallback" href={newsPath(item.id)} data-news-event={featuredEvent}><strong>{data.category}</strong></a>}
   <div class="card-copy">
@@ -56,7 +56,7 @@ const featuredEvent = featured ? "featured_news_click" : undefined;
   .featured .card-copy { align-self:center; padding:clamp(20px,4vw,56px); }
   .featured h3 { font-size:clamp(1.7rem,3.8vw,3rem); }
   .featured .card-copy > p:not(.meta):not(.feature-label) { display:block; }
-  .hub-featured h3 { text-wrap:balance; }
+  .featured h3 { text-wrap:balance; }
   .title-phrase { white-space:nowrap; }
   .compact {
     display:grid;
