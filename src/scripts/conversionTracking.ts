@@ -15,6 +15,7 @@ export type ConversionEventName =
   | "english_resource_download"
   | "english_newsletter_signup"
   | "news_hub_view"
+  | "news_nav_click"
   | "news_article_view"
   | "featured_news_click"
   | "news_category_select"
