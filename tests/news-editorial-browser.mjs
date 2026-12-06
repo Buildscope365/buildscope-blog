@@ -10,6 +10,50 @@ const course = "https://www.skool.com/buildscope-learning-lab-1916/classroom/671
 const browser = await chromium.launch({ executablePath: process.env.NEWS_CHROMIUM || undefined });
 if (shots) await mkdir(shots, { recursive: true });
 
+async function checkNewsNavigation(page, name) {
+  const nav = page.getByRole("navigation", { name: name === "mobile" ? "手機導覽" : "主要導覽" });
+  if (name === "mobile") await page.getByRole("button", { name: "開啟選單" }).click();
+  const news = nav.getByRole("link", { name: "每日工程新聞", exact: true });
+  const pages = await nav.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href")));
+  assert.deepEqual(pages, ["/", "/news/", "/visual-library/", "/pocket-guides/", "/comics/", "/blog/", "/tools/", "/about/"]);
+  const articlePath = `/news/${slug}/`;
+  assert.equal(new URL(page.url()).pathname, articlePath);
+  assert.equal(await news.getAttribute("aria-current"), "location");
+
+  await page.evaluate(() => {
+    document.addEventListener("click", event => {
+      if (event.target instanceof Element && event.target.closest("a[data-news-nav]")) event.preventDefault();
+    });
+  });
+  const track = () => page.evaluate(() => window.dataLayer?.filter(row => row[1] === "news_nav_click") ?? []);
+  await page.evaluate(() => window.BuildScopeAnalytics.setConsent("denied"));
+  await news.click();
+  assert.equal((await track()).length, 0);
+  await page.evaluate(() => window.BuildScopeAnalytics.setConsent("granted"));
+
+  // Two quick clicks on a child exercise delegation and the GA4 duplicate guard.
+  await news.locator("span").evaluate(span => {
+    span.click();
+    span.click();
+  });
+  await page.waitForFunction(() => window.dataLayer?.some(row => row[1] === "news_nav_click"));
+  const events = await track();
+  assert.equal(events.length, 1);
+  assert.equal(events[0][2].placement, `${name}_nav`);
+  assert.equal(events[0][2].destination_url, new URL("/news/", base).href);
+
+  await page.goto(base + "/");
+  if (name === "mobile") await page.getByRole("button", { name: "開啟選單" }).click();
+  assert.equal(await news.getAttribute("aria-current"), null);
+  if (name === "desktop") await news.press("Enter");
+  else await news.click();
+  await page.waitForURL(base + "/news/");
+  if (name === "mobile") await page.getByRole("button", { name: "開啟選單" }).click();
+  assert.equal(await news.getAttribute("aria-current"), "page");
+  await page.goto(base + "/en/");
+  assert.equal(await page.locator("a[data-news-nav]").count(), 0);
+}
+
 try {
   for (const [name, viewport] of [["desktop", { width: 1440, height: 900 }], ["mobile", { width: 390, height: 844 }]]) {
     const context = await browser.newContext({ viewport });
@@ -119,6 +163,7 @@ try {
     for (const path of [`/images/news/${slug}/04.webp`, `/images/news/${slug}/complete.pdf`, "/news/northern-metropolis-procurement/"]) {
       assert.equal((await page.request.get(base + path)).status(), 404);
     }
+    await checkNewsNavigation(page, name);
     assert.deepEqual(browserErrors, []);
     await context.close();
     console.log(`Editorial v1.1 ${name} PASS`);
