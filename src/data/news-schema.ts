@@ -72,6 +72,7 @@ const release = z.object({
     sourceUrl: https,
     sourceLabel: text,
   }).strict()).min(1).max(3).optional(),
+  knowledgeCheckCtaTitle: text.optional(),
   learningFocus: z.array(text).min(1).max(4).optional(),
   todaysAction: text,
   teachingAssumptions: text.optional(),
