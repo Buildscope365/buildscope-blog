@@ -1,0 +1,20 @@
+---
+import type { PublicNews } from "../../data/news-schema";
+import { newsAsset } from "../../data/news";
+
+interface Props { item: PublicNews; eager?: boolean }
+const { item, eager } = Astro.props;
+const cover = item.data.release.cover;
+---
+{cover && (
+  <figure>
+    <img src={newsAsset(item.id, "cover.webp")} alt={cover.alt} width={cover.width} height={cover.height}
+      loading={eager ? "eager" : "lazy"} decoding="async" />
+    {cover.type === "AI" && <figcaption>AI概念示意圖，非實際項目照片或設計</figcaption>}
+  </figure>
+)}
+<style>
+  figure { margin:0; }
+  img { display:block; width:100%; height:auto; max-height:460px; object-fit:contain; background:#0a1931; }
+  figcaption { margin-top:.4rem; font-size:.8rem; }
+</style>

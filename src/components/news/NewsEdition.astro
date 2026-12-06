@@ -1,0 +1,54 @@
+---
+import NewsCard from "./NewsCard.astro";
+import { hkDay, newsDate, newsEdition } from "../../data/news";
+import type { PublicNews } from "../../data/news-schema";
+
+interface Props { items: PublicNews[]; placement: "home" | "hub"; headingId: string }
+const { items, placement, headingId } = Astro.props;
+const { featured, latest, lastUpdate, today } = newsEdition(items);
+const hasToday = [featured, ...latest].some((item) =>
+  item && !item.data.release.historical && hkDay(item.data.release.publishedAt) === today);
+---
+<div class="edition" data-news-edition data-news-placement={placement} aria-labelledby={headingId}>
+  <div class="dates">
+    <span>香港日期 <time datetime={today} data-news-today>{today}</time></span>
+    {lastUpdate && <span>最近一次新聞內容更新 <time datetime={lastUpdate}>{newsDate(lastUpdate, true)}</time></span>}
+  </div>
+  <p class="empty" data-no-news hidden={hasToday}>今日暫未有已核實並獲批准發布嘅工程新聞。</p>
+  {featured && <NewsCard item={featured} featured markEdition />}
+  {latest.length > 0 && <div class="edition-grid">{latest.map((item) => <NewsCard item={item} markEdition />)}</div>}
+</div>
+<script>
+  const formatDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Hong_Kong", dateStyle: "short" });
+
+  function refreshEdition() {
+    const today = formatDay.format(new Date());
+    for (const edition of document.querySelectorAll<HTMLElement>("[data-news-edition]")) {
+      const date = edition.querySelector<HTMLTimeElement>("[data-news-today]");
+      if (date) {
+        date.dateTime = today;
+        date.textContent = today;
+      }
+      const empty = edition.querySelector<HTMLElement>("[data-no-news]");
+      if (empty) empty.hidden = Boolean(edition.querySelector(`[data-edition-day="${today}"]`));
+      for (const item of edition.querySelectorAll<HTMLElement>("[data-news-id]")) {
+        const label = item.querySelector<HTMLElement>("[data-edition-badge]");
+        const feature = item.querySelector<HTMLElement>("[data-feature-label]");
+        if (label) label.textContent = item.dataset.editionDay === today ? " · 今日收錄" : " · 過往新聞";
+        if (feature) feature.textContent = feature.dataset.featureDay === today ? "今日工程焦點" : "過往工程焦點";
+      }
+    }
+  }
+
+  refreshEdition();
+  window.addEventListener("pageshow", refreshEdition);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshEdition();
+  });
+</script>
+<style>
+  .dates { display:flex; flex-wrap:wrap; gap:.3rem 1rem; margin-bottom:1rem; color:var(--body); font-size:.86rem; }
+  .dates time { font-weight:800; }
+  .empty { color:var(--body); border-left:3px solid #ffc107; padding:.55rem .8rem; background:white; }
+  .edition-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 275px),1fr)); gap:1rem; margin-top:1rem; }
+</style>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import HomeNews from "../components/news/HomeNews.astro";
 import { getReaders } from "../data/readers";
 
 const allReaders = await getReaders();
@@ -35,6 +36,8 @@ const skoolUrl = "https://www.skool.com/buildscope-learning-lab-1916";
       </div>
     </div>
   </section>
+
+  <HomeNews />
 
   <section class="visual-section" aria-labelledby="featured-visuals">
     <div class="container">

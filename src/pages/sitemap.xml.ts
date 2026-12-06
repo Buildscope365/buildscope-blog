@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
+import { getPublicNews, newsPath } from "../data/news";
 import { getReaders } from "../data/readers";
 
 const site = "https://buildscope-blog.com";
@@ -7,16 +8,19 @@ const staticPaths = ["/", "/about/", "/ai-tools/", "/blog/", "/comics/", "/dicti
 const xml = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
 
 export const GET: APIRoute = async () => {
-  const [posts, readers, comics, englishProducts, englishInsights, englishResources] = await Promise.all([
+  const [posts, readers, comics, englishProducts, englishInsights, englishResources, news] = await Promise.all([
     getCollection("blog", ({ data }) => !data.draft),
     getReaders(),
     getCollection("comics", ({ data }) => !data.draft),
     getCollection("englishProducts", ({ data }) => data.status === "published"),
     getCollection("englishInsights", ({ data }) => !data.draft),
     getCollection("englishResources", ({ data }) => !data.draft),
+    getPublicNews(),
   ]);
   const entries: { path: string; date?: Date }[] = [
     ...staticPaths.map((path) => ({ path })),
+    ...(news.length ? [{ path: "/news/" }] : []),
+    ...news.map(({ id, data }) => ({ path: newsPath(id), date: new Date(data.release.updatedAt ?? data.release.publishedAt) })),
     ...posts.map((post) => ({ path: `/blog/${post.id}/`, date: post.data.updatedDate ?? post.data.date })),
     ...readers.map((reader) => ({ path: `/read/${reader.slug}/` })),
     ...comics.map((comic) => ({ path: `/comics/${comic.id}/`, date: comic.data.publishedDate })),

@@ -1,0 +1,47 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import NewsAnalytics from "../../components/news/NewsAnalytics.astro";
+import NewsEdition from "../../components/news/NewsEdition.astro";
+import NewsLearningLabCTA from "../../components/news/NewsLearningLabCTA.astro";
+import NewsSearch from "../../components/news/NewsSearch.astro";
+import { archiveByMonth, getPublicNews } from "../../data/news";
+import { resourceLinks } from "../../data/news-schema";
+const articles = await getPublicNews();
+const months = archiveByMonth(articles);
+const resources = [resourceLinks["visual-library"], resourceLinks["pocket-guides"], resourceLinks["ai-investment"]];
+---
+<BaseLayout title="每日工程新聞｜BuildScope Daily Construction News" description="香港工程新聞、合約、造價、基建及建築科技。閱讀核實新聞、工程白話文分析及延伸實務資源。" noindex={!articles.length}>
+  <header class="page-hero" data-news-page="hub" data-news-placement="hub">
+    <div class="container">
+      <a href="/">← 首頁</a>
+      <h1>每日工程<span>新聞</span></h1>
+      <p>每日5分鐘，掌握工程新知識。由行業資訊，到專業知識，再到實務應用。</p>
+    </div>
+  </header>
+  <div class="container news-content">
+    <section aria-labelledby="news-latest">
+      <h2 id="news-latest">最新工程新聞</h2>
+      <NewsEdition items={articles} placement="hub" headingId="news-latest" />
+    </section>
+    <NewsSearch months={months} />
+    <section aria-labelledby="news-archive">
+      <h2 id="news-archive">新聞存檔</h2>
+      {months.size > 0 ? <ul>
+        {[...months].map(([month, items]) => <li><a href={`/news/archive/${month}/`}>{month}（{items.length}則）</a></li>)}
+      </ul> : <p>有獲批准發布嘅文章後，可以按原文發布月份查閱。</p>}
+    </section>
+    <section aria-labelledby="news-resources" data-news-placement="hub">
+      <h2 id="news-resources">延伸實務資源</h2>
+      <ul>{resources.map(({ title, href }) => <li><a href={href} data-news-event="news_related_resource_click" data-news-resource={href}>{title}</a></li>)}</ul>
+    </section>
+    <NewsLearningLabCTA placement="hub" />
+  </div>
+  <NewsAnalytics />
+</BaseLayout>
+<style>
+  .news-content { padding-block:clamp(25px,5vw,60px); }
+  section { margin-block:0 2rem; }
+  section h2 { margin:0 0 .7rem; }
+  ul { list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:.55rem 1rem; }
+  li a { text-decoration:underline; text-underline-offset:.2em; }
+</style>

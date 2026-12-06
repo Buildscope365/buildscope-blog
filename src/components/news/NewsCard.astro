@@ -1,0 +1,39 @@
+---
+import NewsCover from "./NewsCover.astro";
+import { hkDay, newsDate, newsPath } from "../../data/news";
+import type { PublicNews } from "../../data/news-schema";
+
+interface Props { item: PublicNews; featured?: boolean; markEdition?: boolean }
+const { item, featured = false, markEdition = false } = Astro.props;
+const { data } = item;
+const day = hkDay(data.release.publishedAt);
+---
+<article class:list={["news-card", { featured }]} data-news-id={item.id} data-news-category={data.category}
+  data-news-region={data.release.region} data-edition-day={markEdition && !data.release.historical ? day : undefined}>
+  {data.release.cover && <NewsCover item={item} />}
+  <div class="card-copy">
+    {featured && <p class="feature-label" data-feature-label data-feature-day={day}>{day === hkDay() ? "今日工程焦點" : "過往工程焦點"}</p>}
+    <p class="meta">{data.category} · 原文 <time datetime={data.release.sourcePublishedOn}>{newsDate(data.release.sourcePublishedOn)}</time>
+      {markEdition && <span data-edition-badge> · {day === hkDay() && !data.release.historical ? "今日收錄" : "過往新聞"}</span>}
+    </p>
+    <h3><a href={newsPath(item.id)} data-news-event={featured ? "featured_news_click" : undefined}>{data.title}</a></h3>
+    <p>{data.summary}</p>
+    {featured && <><p class="insight">{data.release.professionalInsight}</p>
+      {data.release.classroom && <p>完整專題已於 BuildScope Learning Lab 發布</p>}
+    </>}
+    {featured && <a class="read" href={newsPath(item.id)} data-news-event="featured_news_click">閱讀工程白話文分析 <span aria-hidden="true">→</span></a>}
+  </div>
+</article>
+<style>
+  .news-card { min-width:0; border:1px solid var(--line); background:white; }
+  .featured { border-top:4px solid #ffc107; }
+  .card-copy { padding:clamp(16px,3vw,26px); }
+  p { color:var(--body); margin:0 0 .55rem; }
+  p:last-child { margin-bottom:0; }
+  .meta,.feature-label { font-weight:900; font-size:.79rem; }
+  .feature-label { width:fit-content; background:#ffc107; padding:.2rem .55rem; color:#0a1931; }
+  h3 { margin:.4rem 0 .6rem; font-size:clamp(1.13rem,2.4vw,1.55rem); line-height:1.35; }
+  a:hover, .read { color:var(--orange-dark); }
+  .read { display:inline-block; margin-top:.5rem; font-weight:900; }
+  .insight { padding-left:.75rem; border-left:3px solid #ffc107; }
+</style>
