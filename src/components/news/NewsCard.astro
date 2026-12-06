@@ -10,7 +10,7 @@ const day = hkDay(data.release.publishedAt);
 ---
 <article class:list={["news-card", { featured }]} data-news-id={item.id} data-news-category={data.category}
   data-news-region={data.release.region} data-edition-day={markEdition && !data.release.historical ? day : undefined}>
-  {data.release.cover && <NewsCover item={item} />}
+  {data.release.cover ? <a class="visual" href={newsPath(item.id)} aria-label={data.title}><NewsCover item={item} /></a> : <a class="visual fallback" href={newsPath(item.id)}><span>BUILDSCOPE · 工程白話文</span><strong>{data.category}</strong></a>}
   <div class="card-copy">
     {featured && <p class="feature-label" data-feature-label data-feature-day={day}>{day === hkDay() ? "今日工程焦點" : "過往工程焦點"}</p>}
     <p class="meta">{data.category} · 原文 <time datetime={data.release.sourcePublishedOn}>{newsDate(data.release.sourcePublishedOn)}</time>
@@ -18,10 +18,10 @@ const day = hkDay(data.release.publishedAt);
     </p>
     <h3><a href={newsPath(item.id)} data-news-event={featured ? "featured_news_click" : undefined}>{data.title}</a></h3>
     <p>{data.summary}</p>
-    {featured && <><p class="insight">{data.release.professionalInsight}</p>
+    {featured && <>
       {data.release.classroom && <p>完整專題已於 BuildScope Learning Lab 發布</p>}
     </>}
-    {featured && <a class="read" href={newsPath(item.id)} data-news-event="featured_news_click">閱讀工程白話文分析 <span aria-hidden="true">→</span></a>}
+    {<a class="read" href={newsPath(item.id)} data-news-event="featured_news_click">閱讀專題分析 <span aria-hidden="true">→</span></a>}
   </div>
 </article>
 <style>
@@ -36,4 +36,18 @@ const day = hkDay(data.release.publishedAt);
   a:hover, .read { color:var(--orange-dark); }
   .read { display:inline-block; margin-top:.5rem; font-weight:900; }
   .insight { padding-left:.75rem; border-left:3px solid #ffc107; }
+  .news-card { border-radius:16px; overflow:hidden; box-shadow:0 4px 18px #10243b0d; }
+  .visual { display:grid; place-items:center; background:#10243b; text-decoration:none; min-width:0; }
+  .visual :global(figure) { width:100%; }
+  .visual :global(img) { height:clamp(170px,25vw,280px); object-fit:contain; }
+  .visual :global(figcaption) { color:white; padding:.3rem .6rem; }
+  .fallback { min-height:160px; padding:24px; color:white; gap:12px; align-content:center; text-align:center; }
+  .fallback strong { color:#ffcc00; font-size:1.6rem; }
+  .card-copy > p:not(.meta):not(.feature-label) { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .read { background:#ffcc00; color:#10243b; padding:.65rem 1rem; border-radius:8px; }
+  .featured { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr); background:#10243b; }
+  .featured .card-copy, .featured p, .featured h3 a { color:white; }
+  .featured .feature-label { color:#10243b; }
+  .featured .visual :global(img) { height:100%; max-height:330px; }
+  @media(max-width:640px) { .featured { grid-template-columns:1fr; } }
 </style>
