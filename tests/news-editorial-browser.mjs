@@ -185,12 +185,23 @@ try {
     await details.nth(1).locator("summary").click();
     assert.match(await details.first().innerText(), /CE 通知另有程序/);
     assert.match(await details.nth(1).innerText(), /2026 年 8 月批出/);
+    assert.equal(await check.locator("a").count(), 0);
+    const followup = check.locator("+ [data-news-knowledge-cta]");
+    assert.match(await followup.innerText(), /BuildScope Learning Lab/);
+    assert.match(await followup.innerText(), /市建局都開始用 NEC/);
+    const followupLink = followup.getByRole("link", { name: /探索 BuildScope Learning Lab/ });
+    assert.equal(await followupLink.getAttribute("href"), "https://www.skool.com/buildscope-learning-lab-1916");
+    const references = page.getByRole("region", { name: "專業參考來源" });
+    const reference = references.getByRole("link", { name: "NEC101 Early Warning 專業參考" });
+    assert.match(await reference.getAttribute("href"), /^https:\/\/www\.neccontract\.com\/.+\.pdf/);
+    assert.equal(await references.getByRole("link", { name: "市建局原文" }).count(), 1);
+    assert.equal(await references.locator("+ .back-news").count(), 1);
+    assert.equal(await page.locator('a[href="' + course + '"]').count(), 0);
     await capture(check, "knowledge");
     const showcase = page.getByRole("region", { name: "教材展示" });
     assert.match(await showcase.innerText(), /Programme 同工序介面/);
     assert.equal(await showcase.getByRole("link", { name: /探索 BuildScope Learning Lab/ }).getAttribute("href"),
       "https://www.skool.com/buildscope-learning-lab-1916");
-    assert.equal(await page.getByRole("link", { name: /會員課堂（需登入）/ }).getAttribute("href"), course);
     await capture(showcase, "showcase");
 
     if (name === "desktop") {
@@ -198,8 +209,12 @@ try {
       await page.getByRole("button", { name: "接受分析 Cookie" }).click();
     }
     await page.evaluate(() => document.addEventListener("click", event => {
-      if (event.target instanceof Element && event.target.closest("[data-news-article-cta] a")) event.preventDefault();
+      if (event.target instanceof Element && event.target.closest("[data-news-article-cta] a, [data-news-knowledge-cta] a, .professional-references a")) event.preventDefault();
     }));
+    await followupLink.click();
+    await page.waitForFunction(() => window.dataLayer?.some(row => row[1] === "news_learning_lab_click" && row[2]?.cta_location === "news_after_knowledge_check"));
+    await reference.click();
+    await page.waitForFunction(() => window.dataLayer?.some(row => row[1] === "news_source_click" && row[2]?.cta_location === "news_professional_references"));
     await showcase.getByRole("link", { name: /探索 BuildScope Learning Lab/ }).click();
     await page.waitForFunction(() => window.dataLayer?.some(row => row[1] === "news_learning_lab_click" && row[2]?.cta_location === "news_article"));
     const lastPageEvent = await page.evaluate(() => [...window.dataLayer].filter(row => row[1] === "news_learning_lab_click" && row[2]?.cta_location === "news_article").length);

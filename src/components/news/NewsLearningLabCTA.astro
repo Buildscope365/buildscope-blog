@@ -5,22 +5,26 @@ interface Props {
   placement: "home" | "hub" | "article";
   topic?: string;
   classroom?: PublicNews["data"]["release"]["classroom"];
+  afterKnowledgeCheck?: boolean;
 }
-const { placement, classroom, topic } = Astro.props;
+const { placement, classroom, topic, afterKnowledgeCheck } = Astro.props;
+const ctaLocation = afterKnowledgeCheck ? "news_after_knowledge_check" : `news_${placement}`;
 ---
-<aside class="news-learning" data-news-placement={placement} data-news-article-cta={placement === "article" ? true : undefined}>
+<aside class:list={["news-learning", { "knowledge-followup": afterKnowledgeCheck }]} data-news-placement={placement}
+  data-news-article-cta={placement === "article" && !afterKnowledgeCheck ? true : undefined}
+  data-news-knowledge-cta={afterKnowledgeCheck ? true : undefined}>
   <div>
     <p class="brand">BuildScope Learning Lab</p>
-    <h2>{classroom ? "唔止知道發生咩事，更要知道返工點樣用。" : "睇新聞，更要識應用。"}</h2>
+    <h2>{afterKnowledgeCheck ? "延伸學習" : classroom ? "唔止知道發生咩事，更要知道返工點樣用。" : "睇新聞，更要識應用。"}</h2>
     <p>{classroom ? classroom.title : topic ?? "由行業資訊，到專業知識，再到實務應用。探索工程圖解、合約知識、實務工具及專業學習內容。"}</p>
-    {classroom && <ul>{classroom.contents.map((content) => <li>{content}</li>)}</ul>}
+    {classroom && !afterKnowledgeCheck && <ul>{classroom.contents.map((content) => <li>{content}</li>)}</ul>}
   </div>
   <a
     href={classroom?.url ?? learningLabUrl}
     target="_blank"
     rel="noopener noreferrer"
     data-news-event={classroom ? "news_classroom_click" : "news_learning_lab_click"}
-    data-cta-location={`news_${placement}`}
+    data-cta-location={ctaLocation}
     data-destination-type={classroom ? "classroom" : "learning_lab"}
   >{classroom ? "繼續學習完整專題" : "探索 BuildScope Learning Lab"} <span aria-hidden="true">↗</span></a>
 </aside>
@@ -35,5 +39,6 @@ const { placement, classroom, topic } = Astro.props;
   .news-learning .brand { color:#ffcc00; font-size:.75rem; font-weight:800; letter-spacing:.06em; margin-bottom:.7rem; }
   .news-learning a { background:#ffcc00; color:#10243b; border-radius:8px; min-height:44px; }
   .news-learning a:hover { color:#10243b; background:#ffe17a; }
+  .knowledge-followup { margin-block:0 2rem; padding:clamp(16px,3vw,24px); }
   @media(max-width:640px) { .news-learning a { width:100%; text-align:center; } }
 </style>
