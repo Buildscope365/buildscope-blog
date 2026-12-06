@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import NewsAnalytics from "../../components/news/NewsAnalytics.astro";
+import NewsStickyCTA from "../../components/news/NewsStickyCTA.astro";
 import NewsCover from "../../components/news/NewsCover.astro";
 import NewsLearningLabCTA from "../../components/news/NewsLearningLabCTA.astro";
 import { getPublicNews, newsAsset, newsDate, newsPath } from "../../data/news";
@@ -54,7 +55,7 @@ const jsonLd = {
       <div class="container news-width">
         <nav aria-label="頁面位置"><a href="/">首頁</a> <span aria-hidden="true">/</span> <a href="/news/">每日工程新聞</a></nav>
         <p class="category">{data.category} · 約 {readingTime} 分鐘</p>
-        <h1>{data.title}</h1>
+        <h1 tabindex="-1">{data.title}</h1>
         <p>{data.summary}</p>
         <dl class="dates">
           <div><dt>原文發布</dt><dd><time datetime={news.sourcePublishedOn}>{newsDate(news.sourcePublishedOn)}</time></dd></div>
@@ -65,22 +66,35 @@ const jsonLd = {
       </div>
     </header>
     <div class="container news-width news-body">
-      <section class="quick-read"><h2>30秒掌握新聞重點</h2><p>{data.summary}</p><a href="#news-facts">閱讀新聞事實 ↓</a></section>
-      <NewsCover item={item} eager />
+      <section class="quick-read"><h2>30秒掌握新聞重點</h2>
+        {news.keyPoints ? <ul>{news.keyPoints.map((point) => <li>{point}</li>)}</ul> : <p>{data.summary}</p>}
+        <a href="#news-facts">閱讀新聞事實 ↓</a>
+      </section>
+      {cover && <div id="news-cover" class="article-cover"><NewsCover item={item} eager /></div>}
       <section id="news-facts"><h2>發生咩事？</h2>{news.newsFacts.map((paragraph) => <p>{paragraph}</p>)}</section>
       <section><h2>同工程人有咩關係？</h2>{news.engineeringImplications.map((paragraph) => <p>{paragraph}</p>)}</section>
       <section class="insight"><h2>工程白話文觀點</h2><p>{news.professionalInsight}</p>
         {news.teachingAssumptions && <p><strong>教學假設及限制</strong> {news.teachingAssumptions}</p>}
       </section>
-      <section class="knowledge-check"><h2>你又識幾多？</h2><p>用以下問題檢視自己嘅工程管理知識。</p>{news.learningQuestions.map((question, index) => <details><summary>{index + 1}｜{question}</summary><p>{news.professionalInsight}</p></details>)}
-        <p><strong>今日小行動</strong> {news.todaysAction}</p></section>
+      {news.knowledgeCheck && <section class="knowledge-check" aria-labelledby="knowledge-check-title">
+        <h2 id="knowledge-check-title">Knowledge Check｜你又識幾多？</h2>
+        {news.knowledgeCheck.map(({ question, answer, sourceUrl, sourceLabel }) => (
+          <details><summary>{question}</summary><p>{answer}</p>
+            <a href={sourceUrl} target="_blank" rel="noopener noreferrer" data-news-event="news_source_click"
+              data-cta-location="news_knowledge_check" data-destination-type="original_source">{sourceLabel} ↗</a>
+          </details>
+        ))}
+      </section>}
+      <section><h2>工程人值得思考的問題</h2>
+        <ol>{news.learningQuestions.map((question) => <li>{question}</li>)}</ol>
+        <p><strong>今日小行動</strong> {news.todaysAction}</p>
+      </section>
       {news.previews && <section data-news-preview>
         <h2>工程圖解預覽</h2>
         <div class="previews">{news.previews.map((alt, index) => (
           <img src={newsAsset(item.id, `0${index + 1}.webp`)} alt={alt} width="1080" height="1350" loading="lazy" decoding="async" />
         ))}</div>
       </section>}
-      {news.classroom && <NewsLearningLabCTA placement="article" classroom={news.classroom} />}
       <section><h2>原文來源</h2>
         <p>{data.sourceName} · <time datetime={news.sourcePublishedOn}>{newsDate(news.sourcePublishedOn)}</time></p>
         <a href={data.sourceUrl} target="_blank" rel="noopener noreferrer" data-news-event="news_source_click"
@@ -96,13 +110,24 @@ const jsonLd = {
             data-news-resource={id} data-destination-type={isClassroom ? "classroom" : "site_resource"}>{resource.title}</a></li>;
         })}
       </ul></section>}
-      {!news.classroom && <NewsLearningLabCTA placement="article" />}
+      <section class="resource-showcase" aria-labelledby="news-showcase-title">
+        <h2 id="news-showcase-title">教材展示</h2>
+        {news.learningFocus && <ul class="focus-topics">{news.learningFocus.map((topic) => <li>{topic}</li>)}</ul>}
+        {cover && <a href="#news-cover" data-news-event="news_related_resource_click"
+          data-news-resource="article_public_cover" data-cta-location="news_showcase" data-destination-type="public_preview">重溫公開圖解 ↑</a>}
+        <NewsLearningLabCTA placement="article" classroom={news.classroom} topic={news.learningFocus ? data.title : undefined} />
+      </section>
       <p class="back-news"><a href="/news/">← 瀏覽更多工程新聞</a></p>
     </div>
+    <NewsStickyCTA item={item} />
   </article>
   <NewsAnalytics />
 </BaseLayout>
 <style>
+  .page-hero { background:#10243b; color:white; padding-block:clamp(35px,6vw,75px); }
+  .page-hero h1 { font-size:clamp(2.2rem,6vw,4.6rem); line-height:1.13; }
+  .page-hero h1 span, .page-hero a { color:#ffcc00; }
+  .page-hero p { color:#e7edf4; }
   .news-width { max-width:800px; }
   nav { font-size:.86rem; }
   nav a,.news-body section a { text-decoration:underline; text-underline-offset:.18em; overflow-wrap:anywhere; }
@@ -126,6 +151,12 @@ const jsonLd = {
   .quick-read h2 { color:#10243b; }
   .knowledge-check details { background:white; border:1px solid #d5dbe2; border-radius:8px; padding:12px; margin-block:10px; }
   .knowledge-check summary { cursor:pointer; font-weight:700; }
-  .news-body :global(figure img) { max-height:650px; }
+  .article-cover { margin-block:0 2rem; scroll-margin-top:6rem; }
+  .article-cover :global(img) { width:auto; max-width:100%; max-height:680px; margin-inline:auto; }
+  .article-cover :global(figcaption) { text-align:center; }
+  .quick-read ul { margin-block:.45rem; padding-inline-start:1.3rem; }
+  .resource-showcase { padding:clamp(16px,4vw,32px); background:#f4f6f8; border-top:4px solid #ffcc00; border-radius:12px; }
+  .focus-topics { display:flex; flex-wrap:wrap; gap:.45rem; list-style:none; padding:0; }
+  .focus-topics li { margin:0; padding:.35rem .7rem; background:#fff; border:1px solid #d5dbe2; border-radius:6px; color:#10243b; font-size:.86rem; font-weight:750; }
   .back-news { margin-top:2rem; }
 </style>

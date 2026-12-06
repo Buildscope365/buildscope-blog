@@ -16,7 +16,7 @@ const hasToday = [featured, ...latest].some((item) =>
     <span>香港日期 <time datetime={today} data-news-today>{today}</time></span>
     {lastUpdate && <span>最近一次新聞內容更新 <time datetime={lastUpdate}>{newsDate(lastUpdate, true)}</time></span>}
   </div>
-  <p class="empty" data-no-news hidden={hasToday}>今日暫未有新發布新聞，歡迎重溫精選工程專題。</p>
+  <p class="empty" data-no-news hidden={hasToday}>{spotlight ? "今日暫未有新發布新聞，歡迎重溫精選工程專題。" : "暫未有已核實並獲批准發布嘅工程新聞。"}</p>
   {spotlight && <NewsCard item={spotlight} featured markEdition />}
   {more.length > 0 && <div class="edition-grid">{more.map((item) => <NewsCard item={item} markEdition />)}</div>}
 </div>

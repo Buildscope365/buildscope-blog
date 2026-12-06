@@ -1,0 +1,62 @@
+---
+import { learningLabUrl, type PublicNews } from "../../data/news-schema";
+
+interface Props { item: PublicNews }
+const { item } = Astro.props;
+const classroom = item.data.release.classroom;
+---
+<aside class="sticky-learning" data-sticky-learning data-news-placement="article_sticky" hidden aria-label="延伸學習">
+  <a href={classroom?.url ?? learningLabUrl} target="_blank" rel="noopener noreferrer"
+    data-news-event={classroom ? "news_classroom_click" : "news_learning_lab_click"}
+    data-cta-location="news_article_sticky" data-destination-type={classroom ? "classroom" : "learning_lab"}>
+    {classroom ? "繼續學習完整專題" : "探索 BuildScope Learning Lab"} <span aria-hidden="true">↗</span>
+  </a>
+  <button type="button" aria-label="關閉延伸學習提示">×</button>
+</aside>
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-sticky-learning]");
+  const article = bar?.closest<HTMLElement>("[data-news-page='article']");
+  const mainCTA = article?.querySelector("[data-news-article-cta]");
+  if (bar && article && mainCTA) {
+    const mobile = window.matchMedia("(max-width: 640px)");
+    const storageKey = `buildscope-news-sticky:${article.dataset.newsId}`;
+    let dismissed = false;
+    let scheduled = false;
+    try { dismissed = sessionStorage.getItem(storageKey) === "closed"; } catch { /* Per-page dismissal still works. */ }
+
+    function update() {
+      if (!bar || !article || !mainCTA) return;
+      scheduled = false;
+      const bounds = article.getBoundingClientRect();
+      const distance = bounds.height - innerHeight;
+      const progress = distance > 0 ? -bounds.top / distance : 0;
+      bar.hidden = dismissed || !mobile.matches || progress < 0.4 || mainCTA.getBoundingClientRect().top <= innerHeight;
+    }
+    function scheduleUpdate() {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(update);
+    }
+    bar.querySelector("button")?.addEventListener("click", () => {
+      dismissed = true;
+      try { sessionStorage.setItem(storageKey, "closed"); } catch { /* Per-page dismissal still works. */ }
+      const hadFocus = bar.contains(document.activeElement);
+      bar.hidden = true;
+      if (!hadFocus) return;
+      const heading = article?.querySelector<HTMLElement>("h1");
+      heading?.focus({ preventScroll: true });
+    });
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    window.addEventListener("pageshow", scheduleUpdate);
+    if ("ResizeObserver" in window) new ResizeObserver(scheduleUpdate).observe(article);
+    update();
+  }
+</script>
+<style>
+  .sticky-learning[hidden], :global(body:has([data-analytics-consent]:not([hidden]))) .sticky-learning { display:none; }
+  .sticky-learning { position:fixed; z-index:20; inset:auto .65rem calc(3.75rem + env(safe-area-inset-bottom)) .65rem; display:flex; align-items:center; gap:.3rem; padding:.35rem; background:#10243b; border:1px solid #ffcc00; border-radius:12px; box-shadow:0 6px 24px #10243b44; }
+  a { flex:1; text-align:center; display:grid; place-content:center; min-height:44px; padding:.3rem .45rem; color:#10243b; background:#ffcc00; border-radius:8px; font-size:.82rem; font-weight:900; }
+  button { flex:none; width:44px; height:44px; border:0; border-radius:8px; background:transparent; color:white; font-size:1.55rem; cursor:pointer; }
+  @media(min-width:641px) { .sticky-learning { display:none; } }
+</style>

@@ -25,12 +25,12 @@ jobs:
           NEWS_PUBLICATION_ENABLED: ${{ vars.NEWS_PUBLICATION_ENABLED }}
       - run: npm run build
   preview:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/daily-news-hub-v1'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feature/daily-news-hub-v1' || github.head_ref == 'feature/news-editorial-v1-1')
     needs: validate
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     concurrency:
-      group: buildscope-daily-news-hub-preview
+      group: buildscope-daily-news-hub-preview-${{ github.head_ref }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
@@ -52,7 +52,11 @@ jobs:
             exit 0
           fi
           printf '  X-Robots-Tag: noindex, nofollow\n' >> dist/_headers
-          npx wrangler preview --name buildscope-daily-news-hub-v1 --ignore-base-config --var PREVIEW_MODE:true 2>&1 | tee /tmp/buildscope-news-preview.log
+          PREVIEW_NAME=buildscope-daily-news-hub-v1
+          if [ "$GITHUB_HEAD_REF" = 'feature/news-editorial-v1-1' ]; then
+            PREVIEW_NAME=buildscope-news-editorial-v1-1
+          fi
+          npx wrangler preview --name "$PREVIEW_NAME" --ignore-base-config --var PREVIEW_MODE:true 2>&1 | tee /tmp/buildscope-news-preview.log
           URL=$(grep -Eo 'https://[^[:space:]]+\.workers\.dev' /tmp/buildscope-news-preview.log | head -1)
           test -n "$URL"
           printf 'Cloudflare Preview: %s/news/\n' "$URL" >> "$GITHUB_STEP_SUMMARY"

@@ -47,6 +47,23 @@ release:
   learningQuestions:
     - 如果公園仍然開放，而已知地下管線位置有出入，邊個負責核實？你會點樣將結果連到相應嘅 Programme 活動？
     - 如果先有 Early Warning，後有正式指示，你嘅記錄有冇清楚分開兩個日期、各自嘅文件同跟進人？
+  keyPoints:
+    - 市建局於 12 月 1 日簽署《香港 NEC 新業主約章》。
+    - 首份香港版 NEC 工程合約早於同年 8 月批出，涉及九龍城 KC-017 地盤 B。
+    - QS 可由現場風險開始，將 Early Warning、Programme 同同期成本紀錄連起來。
+  knowledgeCheck:
+    - question: 發出 Early Warning 後，如果同一事項可能構成 Compensation Event，仲要做咩？
+      answer: 要另行按已簽合約核對 CE 通知責任同時限。Early Warning 用於及早管理風險，CE 通知另有程序。保留兩套紀錄同相關指示。
+      sourceUrl: https://www.neccontract.com/getmedia/47d815eb-823c-4f81-a196-b804dbfd9f13/nec101-early-warning-webinar-040325.pdf?ext=.pdf#page=8
+      sourceLabel: NEC101 Early Warning 專業參考
+    - question: 12 月簽約章之前，KC-017 地盤 B 嘅 NEC 合約批出咗未？
+      answer: 已批出。市建局於 2026 年 8 月批出首份採用香港版 NEC 嘅工程合約，並於同年 12 月 1 日簽署《香港 NEC 新業主約章》。
+      sourceUrl: https://www.ura.org.hk/tc/news-centre/press-releases/20261201
+      sourceLabel: 市建局原文
+  learningFocus:
+    - Early Warning 與 CE 通知
+    - Programme 同工序介面
+    - QS 同期成本紀錄
   todaysAction: 搵出一宗仍在跟進嘅介面問題。用五分鐘填一行紀錄，寫低發現日期、負責人、受影響嘅 Programme 活動、下一個行動同限期。
   relatedResources:
     - ura-nec-classroom

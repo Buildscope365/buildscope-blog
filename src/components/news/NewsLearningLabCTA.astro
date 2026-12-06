@@ -3,15 +3,16 @@ import { learningLabUrl, type PublicNews } from "../../data/news-schema";
 
 interface Props {
   placement: "home" | "hub" | "article";
+  topic?: string;
   classroom?: PublicNews["data"]["release"]["classroom"];
 }
-const { placement, classroom } = Astro.props;
+const { placement, classroom, topic } = Astro.props;
 ---
-<aside class="news-learning" data-news-placement={placement}>
+<aside class="news-learning" data-news-placement={placement} data-news-article-cta={placement === "article" ? true : undefined}>
   <div>
-    <p class="brand">BUILDSCOPE LEARNING LAB · READ · LEARN · APPLY</p>
+    <p class="brand">BuildScope Learning Lab</p>
     <h2>{classroom ? "唔止知道發生咩事，更要知道返工點樣用。" : "睇新聞，更要識應用。"}</h2>
-    <p>{classroom ? classroom.title : "由行業資訊，到專業知識，再到實務應用。探索工程圖解、合約知識、實務工具及專業學習內容。"}</p>
+    <p>{classroom ? classroom.title : topic ?? "由行業資訊，到專業知識，再到實務應用。探索工程圖解、合約知識、實務工具及專業學習內容。"}</p>
     {classroom && <ul>{classroom.contents.map((content) => <li>{content}</li>)}</ul>}
   </div>
   <a
