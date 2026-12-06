@@ -13,7 +13,7 @@ const items = await getPublicNews();
         <h2 id="home-news-title">每日工程新聞</h2>
         <p>每日5分鐘，掌握工程新知識。由行業資訊，到專業知識，再到實務應用。</p>
       </div>
-      <a href="/news/">查看每日工程新聞及存檔 <span aria-hidden="true">→</span></a>
+      <a href="/news/">瀏覽所有工程新聞 <span aria-hidden="true">→</span></a>
     </div>
     <NewsEdition items={items} placement="home" headingId="home-news-title" />
     <NewsLearningLabCTA placement="home" />
@@ -21,10 +21,11 @@ const items = await getPublicNews();
 </section>
 <NewsAnalytics />
 <style>
-  .home-news { background:#f6f3ed; border-block:1px solid var(--line); padding-block:clamp(35px,6vw,72px); }
+  .home-news { background:#f4f6f8; border-block:1px solid var(--line); padding-block:clamp(35px,6vw,72px); }
   .intro { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem; }
   h2 { font-size:clamp(1.9rem,4vw,3.35rem); line-height:1.2; margin:.45rem 0; }
   p { margin:0; color:var(--body); }
   .label { font-size:.76rem; font-weight:900; letter-spacing:.12em; text-transform:uppercase; }
   a { color:var(--orange-dark); font-weight:900; }
+  .intro a { display:inline-block; padding:.65rem 1rem; border:1px solid #10243b; border-radius:8px; color:#10243b; }
 </style>
