@@ -15,8 +15,15 @@ export const resourceLinks = {
 
 const text = z.string().trim().min(1);
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-const day = z.iso.date();
-const timestamp = z.iso.datetime({ offset: true });
+// Astro's Markdown YAML parser can convert bare ISO scalars to Date objects.
+const day = z.preprocess(
+  (value) => value instanceof Date && Number.isFinite(value.getTime()) ? value.toISOString().slice(0, 10) : value,
+  z.iso.date(),
+);
+const timestamp = z.preprocess(
+  (value) => value instanceof Date && Number.isFinite(value.getTime()) ? value.toISOString() : value,
+  z.iso.datetime({ offset: true }),
+);
 const https = z.url().refine((value) => {
   const url = new URL(value);
   return url.protocol === "https:" && !url.username && !url.password;

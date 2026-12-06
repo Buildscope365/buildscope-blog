@@ -1,5 +1,7 @@
 <script>
-  import { trackConversionEvent, type ConversionEventName } from "../../scripts/conversionTracking";
+  import { initializeAnalytics, trackConversionEvent, type ConversionEventName } from "../../scripts/conversionTracking";
+
+  initializeAnalytics();
 
   function articleContext(element: HTMLElement) {
     const article = element.closest<HTMLElement>("[data-news-id]");

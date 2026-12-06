@@ -81,7 +81,7 @@ const availableCategories = new Set([...months.values()].flatMap((items) => item
       status.textContent = results.length ? `共 ${results.length} 則，顯示 ${shown} 則。` : "搵唔到符合條件嘅新聞。";
     }
 
-    async function search(categoryChanged = false) {
+    async function search() {
       if (!form || !list || !more || !status || !monthSelect || !categorySelect) return;
       const request = ++activeRequest;
       const query = String(new FormData(form).get("keyword") ?? "").trim().normalize("NFKC").toLowerCase();
@@ -102,7 +102,6 @@ const availableCategories = new Set([...months.values()].flatMap((items) => item
         shown = 0;
         showNext();
         const parameters = { selected_category: category || undefined, result_count: results.length, placement: "hub" };
-        if (categoryChanged) trackConversionEvent("news_category_select", parameters);
         trackConversionEvent("news_search", { ...parameters, search_term_length: query.length, search_type: query ? "text" : category ? "category" : undefined });
       } catch {
         if (request === activeRequest) status.textContent = "暫時未能搜尋。可以重試，或者按月份瀏覽新聞存檔。";
@@ -113,7 +112,10 @@ const availableCategories = new Set([...months.values()].flatMap((items) => item
       event.preventDefault();
       void search();
     });
-    categorySelect.addEventListener("change", () => void search(true));
+    categorySelect.addEventListener("change", () => {
+      trackConversionEvent("news_category_select", { selected_category: categorySelect.value || undefined, placement: "hub" });
+      void search();
+    });
     monthSelect.addEventListener("change", () => void search());
     more.addEventListener("click", showNext);
   }

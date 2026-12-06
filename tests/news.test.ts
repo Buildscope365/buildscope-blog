@@ -27,6 +27,15 @@ test("Hong Kong edition date crosses midnight at 16:00 UTC", () => {
   assert.equal(hkDay("2026-07-20T16:00:00Z"), "2026-07-21");
 });
 
+test("Astro YAML Date objects and plain YAML scalars produce the same release metadata", () => {
+  const withDates = record({
+    release: { ...release, sourcePublishedOn: new Date(release.sourcePublishedOn), publishedAt: new Date(release.publishedAt) },
+  });
+  assert.equal(withDates.data.release?.sourcePublishedOn, release.sourcePublishedOn);
+  assert.equal(withDates.data.release?.publishedAt, "2026-07-20T23:15:00.000Z");
+  assert.equal(isPublicNews(withDates), true);
+});
+
 test("release eligibility excludes drafts, partial QA, and unpublished legacy copy", () => {
   assert.equal(isPublicNews(record()), true);
   assert.throws(() => record({ release: { ...release, qaStatus: "HOLD" } }));

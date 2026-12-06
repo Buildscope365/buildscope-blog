@@ -65,6 +65,7 @@ try {
       assert.equal((await page.request.get(`${base}/images/news/test-ura/complete.pdf`)).status(), 404);
       assert.equal((await page.request.get(`${base}/news/test-held/`)).status(), 404);
       assert.match(await (await page.request.get(`${base}/sitemap.xml`)).text(), /\/news\/test-ura\//);
+      await page.waitForFunction(() => window.dataLayer?.some((row) => row[1] === "news_preview_view"));
       const events = await page.evaluate(() => window.dataLayer?.map((row) => [row[0], row[1], row[2]]) ?? []);
       assert.equal(events.filter((row) => row[1] === "news_article_view").length, 1);
       assert.equal(events.some((row) => row[1] === "news_preview_view"), true);
