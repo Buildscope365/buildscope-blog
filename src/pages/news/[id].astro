@@ -65,13 +65,14 @@ const jsonLd = {
       </div>
     </header>
     <div class="container news-width news-body">
+      <section class="quick-read"><h2>30秒掌握新聞重點</h2><p>{data.summary}</p><a href="#news-facts">閱讀新聞事實 ↓</a></section>
       <NewsCover item={item} eager />
-      <section><h2>發生咩事？</h2>{news.newsFacts.map((paragraph) => <p>{paragraph}</p>)}</section>
+      <section id="news-facts"><h2>發生咩事？</h2>{news.newsFacts.map((paragraph) => <p>{paragraph}</p>)}</section>
       <section><h2>同工程人有咩關係？</h2>{news.engineeringImplications.map((paragraph) => <p>{paragraph}</p>)}</section>
       <section class="insight"><h2>工程白話文觀點</h2><p>{news.professionalInsight}</p>
         {news.teachingAssumptions && <p><strong>教學假設及限制</strong> {news.teachingAssumptions}</p>}
       </section>
-      <section><h2>工程人值得思考的問題</h2><ol>{news.learningQuestions.map((question) => <li>{question}</li>)}</ol>
+      <section class="knowledge-check"><h2>你又識幾多？</h2><p>用以下問題檢視自己嘅工程管理知識。</p>{news.learningQuestions.map((question, index) => <details><summary>{index + 1}｜{question}</summary><p>{news.professionalInsight}</p></details>)}
         <p><strong>今日小行動</strong> {news.todaysAction}</p></section>
       {news.previews && <section data-news-preview>
         <h2>工程圖解預覽</h2>
@@ -79,7 +80,7 @@ const jsonLd = {
           <img src={newsAsset(item.id, `0${index + 1}.webp`)} alt={alt} width="1080" height="1350" loading="lazy" decoding="async" />
         ))}</div>
       </section>}
-      {news.classroom && <section><h2>完整專題學習內容</h2><ul>{news.classroom.contents.map((content) => <li>{content}</li>)}</ul></section>}
+      {news.classroom && <NewsLearningLabCTA placement="article" classroom={news.classroom} />}
       <section><h2>原文來源</h2>
         <p>{data.sourceName} · <time datetime={news.sourcePublishedOn}>{newsDate(news.sourcePublishedOn)}</time></p>
         <a href={data.sourceUrl} target="_blank" rel="noopener noreferrer" data-news-event="news_source_click"
@@ -95,13 +96,14 @@ const jsonLd = {
             data-news-resource={id} data-destination-type={isClassroom ? "classroom" : "site_resource"}>{resource.title}</a></li>;
         })}
       </ul></section>}
-      <NewsLearningLabCTA placement="article" classroom={news.classroom} />
+      {!news.classroom && <NewsLearningLabCTA placement="article" />}
+      <p class="back-news"><a href="/news/">← 瀏覽更多工程新聞</a></p>
     </div>
   </article>
   <NewsAnalytics />
 </BaseLayout>
 <style>
-  .news-width { max-width:920px; }
+  .news-width { max-width:800px; }
   nav { font-size:.86rem; }
   nav a,.news-body section a { text-decoration:underline; text-underline-offset:.18em; overflow-wrap:anywhere; }
   .category { font-weight:900; }
@@ -119,4 +121,11 @@ const jsonLd = {
   .previews { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
   .previews img { display:block; width:100%; height:auto; }
   @media(max-width:640px) { .previews { grid-template-columns:1fr; } }
+  .news-body { font-size:clamp(16px,1.8vw,18px); line-height:1.8; }
+  .quick-read,.knowledge-check { background:#f4f6f8; padding:clamp(18px,4vw,28px); border-radius:14px; }
+  .quick-read h2 { color:#10243b; }
+  .knowledge-check details { background:white; border:1px solid #d5dbe2; border-radius:8px; padding:12px; margin-block:10px; }
+  .knowledge-check summary { cursor:pointer; font-weight:700; }
+  .news-body :global(figure img) { max-height:650px; }
+  .back-news { margin-top:2rem; }
 </style>
