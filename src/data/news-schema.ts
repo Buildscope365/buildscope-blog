@@ -6,6 +6,10 @@ export const newsCategories = [
 ] as const;
 
 export const resourceLinks = {
+  "ura-nec-classroom": {
+    title: "市建局 NEC 專題｜BuildScope Learning Lab 會員課堂（需登入）",
+    href: "https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=82444e71edc94dbc8b22b61322fd5483",
+  },
   "nec-forecast": { title: "NEC4 ECC Option C Forecast 工具", href: "/tools/nec-option-c-forecast/" },
   "sop-payment": { title: "SOP 付款期限計算機", href: "/tools/sop-payment-calculator/" },
   "ai-investment": { title: "Construction AI Investment Assessment Calculator", href: "/tools/construction-ai-investment-assessment/" },

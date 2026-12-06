@@ -21,6 +21,13 @@ release:
   originalTitle: 市建局簽署 NEC 新業主約章　秉持協作合約文化追求卓越　九龍城市區更新項目率先應用
   historical: true
   publishedAt: 2026-12-06T05:56:00.498Z
+  updatedAt: 2026-12-06T08:38:41Z
+  cover:
+    alt: 市建局簽署 NEC 新業主約章專題圖解第 1 頁
+    type: AI
+    rights: BuildScope 封面，由網站擁有人提供作此文章公開使用
+    width: 1229
+    height: 1536
   newsFacts:
     - 市建局於 2026 年 12 月 1 日喺香港舉行嘅 NEC 亞太區會議上簽署《香港 NEC 新業主約章》，表示會繼續評估喺合適嘅工程項目採用
       NEC。
@@ -42,6 +49,7 @@ release:
     - 如果先有 Early Warning，後有正式指示，你嘅記錄有冇清楚分開兩個日期、各自嘅文件同跟進人？
   todaysAction: 搵出一宗仍在跟進嘅介面問題。用五分鐘填一行紀錄，寫低發現日期、負責人、受影響嘅 Programme 活動、下一個行動同限期。
   relatedResources:
+    - ura-nec-classroom
     - visual-library
   seoTitle: 市建局簽署 NEC 新業主約章｜KC-017 對 QS 有咩啟示？
   seoDescription: 由市建局首份香港版 NEC 合約及九龍城 KC-017，了解 QS 點處理 Early

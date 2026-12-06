@@ -4,7 +4,7 @@ import NewsAnalytics from "../../components/news/NewsAnalytics.astro";
 import NewsCover from "../../components/news/NewsCover.astro";
 import NewsLearningLabCTA from "../../components/news/NewsLearningLabCTA.astro";
 import { getPublicNews, newsAsset, newsDate, newsPath } from "../../data/news";
-import { resourceLinks, type PublicNews } from "../../data/news-schema";
+import { learningLabUrl, resourceLinks, type PublicNews } from "../../data/news-schema";
 
 export async function getStaticPaths() {
   return (await getPublicNews()).map((item) => ({ params: { id: item.id }, props: { item } }));
@@ -86,8 +86,14 @@ const jsonLd = {
           data-destination-type="original_source">{news.originalTitle} <span aria-hidden="true">↗</span></a>
       </section>
       {resources.length > 0 && <section><h2>延伸實務資源</h2><ul>
-        {resources.map((id) => <li><a href={resourceLinks[id].href} data-news-event="news_related_resource_click"
-          data-news-resource={id} data-destination-type="site_resource">{resourceLinks[id].title}</a></li>)}
+        {resources.map((id) => {
+          const resource = resourceLinks[id];
+          const isClassroom = resource.href.startsWith(learningLabUrl + "/classroom/");
+          return <li><a href={resource.href} target={isClassroom ? "_blank" : undefined}
+            rel={isClassroom ? "noopener noreferrer" : undefined}
+            data-news-event="news_related_resource_click"
+            data-news-resource={id} data-destination-type={isClassroom ? "classroom" : "site_resource"}>{resource.title}</a></li>;
+        })}
       </ul></section>}
       <NewsLearningLabCTA placement="article" classroom={news.classroom} />
     </div>
