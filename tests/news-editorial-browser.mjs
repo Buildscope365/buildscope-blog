@@ -108,6 +108,18 @@ try {
 
     await page.goto(base + "/news/");
     await page.getByRole("heading", { name: "過往工程新聞", exact: true }).waitFor();
+    const hubEdition = page.locator('[data-news-edition][data-news-placement="hub"]');
+    const hubFeature = hubEdition.locator(`article.featured[data-news-id="${route6Slug}"]`);
+    assert.equal(await hubFeature.locator("h3 .title-phrase").textContent(), "工務工程");
+    assert.equal(await hubFeature.locator("h3 .title-phrase").evaluate(span => getComputedStyle(span).whiteSpace), "nowrap");
+    const hubCompact = hubEdition.locator(`article[data-news-id="${slug}"]`);
+    const hubLayout = await hubCompact.evaluate(element => {
+      const thumb = element.querySelector(".visual").getBoundingClientRect();
+      const copy = element.querySelector(".card-copy").getBoundingClientRect();
+      return thumb.width <= 140 && thumb.right < copy.left && Math.abs(thumb.top - copy.top) < 2;
+    });
+    assert.equal(hubLayout, true, `News Hub compact card has its thumbnail beside the copy on ${name}`);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.getByText("選擇月份", { exact: true }).click();
     const december = page.getByRole("link", { name: /^2026-12（\d+ 則）$/ });
     await december.click();
