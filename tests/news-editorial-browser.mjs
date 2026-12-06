@@ -6,6 +6,8 @@ const base = process.env.PREVIEW_URL || "http://127.0.0.1:4321";
 const shots = process.env.EDITORIAL_SCREENSHOTS;
 const slug = "2026-12-01-ura-nec-new-client-charter";
 const title = "市建局都開始用 NEC，QS 仲可以只識做 VO？";
+const route6Slug = "2026-12-06-route-6-ai-site-management";
+const route6Course = "https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=ee9eac1cc6a84612bf160a0de888854d";
 const course = "https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=82444e71edc94dbc8b22b61322fd5483";
 const browser = await chromium.launch({ executablePath: process.env.NEWS_CHROMIUM || undefined });
 if (shots) await mkdir(shots, { recursive: true });
@@ -94,13 +96,12 @@ try {
     await page.goto(base);
     await page.getByRole("button", { name: "只使用必要 Cookie" }).click();
     const feature = page.locator(".home-news article.featured");
-    assert.match(await feature.innerText(), /精選工程專題/);
-    const image = feature.getByRole("img", { name: /專題圖解第 1 頁/ });
+    assert.match(await feature.innerText(), /今日工程焦點|精選工程專題/);
+    const image = feature.getByRole("img");
     await image.scrollIntoViewIfNeeded();
     await image.evaluate(img => img.decode());
     const ratio = await image.evaluate(img => [img.naturalWidth, img.naturalHeight, img.clientWidth / img.clientHeight]);
-    assert.deepEqual(ratio.slice(0, 2), [1229, 1536]);
-    assert.ok(Math.abs(ratio[2] - 1229 / 1536) < 0.015, "The complete image keeps its source aspect ratio");
+    assert.ok(Math.abs(ratio[2] - ratio[0] / ratio[1]) < 0.015, "The complete image keeps its source aspect ratio");
     const staticHeader = await page.addStyleTag({ content: ".site-header { position: static !important; }" });
     await capture(page.locator(".home-news"), "home");
     await staticHeader.evaluate(element => element.remove());
@@ -108,17 +109,19 @@ try {
     await page.goto(base + "/news/");
     await page.getByRole("heading", { name: "過往工程新聞", exact: true }).waitFor();
     await page.getByText("選擇月份", { exact: true }).click();
-    await page.getByRole("link", { name: "2026-12（1 則）" }).click();
+    const december = page.getByRole("link", { name: /^2026-12（\d+ 則）$/ });
+    await december.click();
     await page.waitForURL(base + "/news/archive/2026-12/");
     await page.getByRole("heading", { name: "過往工程新聞", exact: true }).waitFor();
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://buildscope-blog.com/news/archive/2026-12/");
     assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex, follow");
     const archive = page.getByRole("list", { name: "2026-12 工程新聞" });
-    await checkCompactRow(archive.getByRole("listitem"));
+    await checkCompactRow(archive.getByRole("listitem").filter({ hasText: title }));
+    assert.equal(await archive.locator(`a[href="/news/${route6Slug}/"]`).count() > 0, true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await capture(page.locator(".archive"), "archive");
     await page.locator(".month-select summary").click();
-    assert.equal(await page.getByRole("link", { name: "2026-12（1 則）" }).getAttribute("aria-current"), "true");
+    assert.equal(await december.getAttribute("aria-current"), "true");
     await page.getByRole("link", { name: /返回每日工程新聞/ }).click();
 
     const form = page.getByRole("search");
@@ -225,6 +228,22 @@ try {
       assert.equal((await page.request.get(base + path)).status(), 404);
     }
     await checkNewsNavigation(page, name);
+
+    await page.goto(`${base}/news/${route6Slug}/`);
+    const route6 = page.locator("[data-news-page=article]");
+    const route6Check = route6.getByRole("region", { name: /Knowledge Check/ });
+    assert.equal(await route6Check.locator("details").count(), 3);
+    for (const question of await route6Check.locator("summary").all()) await question.press("Enter");
+    assert.equal(await route6Check.locator("details[open]").count(), 3);
+    assert.equal(await route6Check.locator("a").count(), 0);
+    assert.equal(await route6Check.locator("+ [data-news-knowledge-cta] a").getAttribute("href"), route6Course);
+    assert.equal(await route6.locator("img").count(), 1);
+    assert.equal(await route6.locator("img").evaluate(async img => { await img.decode(); return img.naturalWidth; }), 1122);
+    assert.equal(await route6.getByRole("region", { name: "專業參考來源" }).getByRole("link").count(), 3);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    for (const asset of ["02.webp", "04.webp", "complete.pdf"]) {
+      assert.equal((await page.request.get(`${base}/images/news/${route6Slug}/${asset}`)).status(), 404);
+    }
     assert.deepEqual(browserErrors, []);
     await context.close();
     console.log(`Editorial v1.1 ${name} PASS`);
