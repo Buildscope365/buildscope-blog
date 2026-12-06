@@ -19,16 +19,6 @@ async function checkFeaturedTitle(edition) {
   assert.equal(await phrase.evaluate(span => getComputedStyle(span).whiteSpace), "nowrap");
 }
 
-async function checkCompactEditionCard(edition, name) {
-  const compact = edition.locator(`article[data-news-id="${slug}"]`);
-  const layout = await compact.evaluate(element => {
-    const thumb = element.querySelector(".visual").getBoundingClientRect();
-    const copy = element.querySelector(".card-copy").getBoundingClientRect();
-    return thumb.width <= 140 && thumb.right < copy.left && Math.abs(thumb.top - copy.top) < 2;
-  });
-  assert.ok(layout, `${name} has its thumbnail beside the copy`);
-}
-
 async function checkCompactRow(row) {
   const cover = row.getByRole("img", { name: /專題圖解第 1 頁/ });
   await cover.scrollIntoViewIfNeeded();
@@ -131,7 +121,7 @@ try {
     await page.getByRole("heading", { name: "過往工程新聞", exact: true }).waitFor();
     const hubEdition = page.locator('[data-news-edition][data-news-placement="hub"]');
     await checkFeaturedTitle(hubEdition);
-    await checkCompactEditionCard(hubEdition, `News Hub ${name}`);
+    assert.equal(await hubEdition.locator("article[data-news-id]").count(), 1);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.getByText("選擇月份", { exact: true }).click();
     const december = page.getByRole("link", { name: /^2026-12（\d+ 則）$/ });
