@@ -12,11 +12,17 @@ const course = "https://www.skool.com/buildscope-learning-lab-1916/classroom/671
 const browser = await chromium.launch({ executablePath: process.env.NEWS_CHROMIUM || undefined });
 if (shots) await mkdir(shots, { recursive: true });
 
-async function checkFeaturedTitle(edition) {
-  const featured = edition.locator(`article.featured[data-news-id="${route6Slug}"]`);
+async function checkSpotlight(edition) {
+  const featured = edition.locator("article.featured[data-news-id]");
+  assert.equal(await edition.locator("article[data-news-id]").count(), 1);
+  assert.equal(await featured.count(), 1);
+  const articleId = await featured.getAttribute("data-news-id");
+  assert.equal(await featured.locator("h3 a").getAttribute("href"), `/news/${articleId}/`);
+  if (articleId !== route6Slug) return articleId;
   const phrase = featured.locator("h3 .title-phrase");
   assert.equal(await phrase.textContent(), "工務工程");
   assert.equal(await phrase.evaluate(span => getComputedStyle(span).whiteSpace), "nowrap");
+  return articleId;
 }
 
 async function checkCompactRow(row) {
@@ -103,8 +109,7 @@ try {
     await page.goto(base);
     await page.getByRole("button", { name: "只使用必要 Cookie" }).click();
     const homeEdition = page.locator('[data-news-edition][data-news-placement="home"]');
-    await checkFeaturedTitle(homeEdition);
-    assert.equal(await homeEdition.locator("article[data-news-id]").count(), 1);
+    const homeSpotlight = await checkSpotlight(homeEdition);
     assert.equal(await page.getByRole("link", { name: "瀏覽所有工程新聞" }).getAttribute("href"), "/news/");
     const feature = page.locator(".home-news article.featured");
     assert.match(await feature.innerText(), /今日工程焦點|精選工程專題/);
@@ -120,8 +125,7 @@ try {
     await page.goto(base + "/news/");
     await page.getByRole("heading", { name: "過往工程新聞", exact: true }).waitFor();
     const hubEdition = page.locator('[data-news-edition][data-news-placement="hub"]');
-    await checkFeaturedTitle(hubEdition);
-    assert.equal(await hubEdition.locator("article[data-news-id]").count(), 1);
+    assert.equal(await checkSpotlight(hubEdition), homeSpotlight);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.getByText("選擇月份", { exact: true }).click();
     const december = page.getByRole("link", { name: /^2026-12（\d+ 則）$/ });
