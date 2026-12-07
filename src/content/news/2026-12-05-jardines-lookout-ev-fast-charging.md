@@ -20,12 +20,13 @@ release:
   historical: true
   originalTitle: 地政總署公布渣甸山用地作電動車充電站招標結果
   publishedAt: "2026-12-08T06:58:59+08:00"
+  updatedAt: "2026-12-08T07:15:18+08:00"
   cover:
-    alt: 渣甸山高速充電站公開新聞封面。用地以 702 萬港元批出。
-    type: BuildScope
-    rights: BuildScope 公開新聞專題原創封面
-    width: 800
-    height: 1000
+    alt: 第 1/9 張工程圖解。702 萬港元批地後，興建充電站仲要預幾多錢？
+    type: AI
+    rights: BuildScope 圖解封面，由網站擁有人提供並批准公開第 1/9 張
+    width: 1229
+    height: 1536
   keyPoints:
     - 地政總署於 2026 年 12 月 3 日公布，大坑道 137 號用地以 702 萬港元批予 BYD (H.K.) Co., Limited。
     - 內地段第 9105 號面積約 901.3 平方米，批租 12 年。招標收到一份標書。
