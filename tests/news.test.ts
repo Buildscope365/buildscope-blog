@@ -58,6 +58,18 @@ test("article assets are limited to reviewed cover and pages 01–03", () => {
   assert.throws(() => record({ sourceUrl: "http://example.com" }));
 });
 
+test("nine-page PDF confirmation requires a published lesson with a specific verified URL", () => {
+  const url = classroom.url + "?md=bb070a5910a24d38958d105f1c49153a&ref=news";
+  const pdfClassroom = { ...classroom, url, ninePagePdfPublished: true };
+  const withPdf = (overrides = {}) => record({ release: { ...release, classroom: { ...pdfClassroom, ...overrides } } });
+  assert.equal(withPdf().data.release?.classroom?.url, url);
+  assert.equal(withPdf().data.release?.classroom?.ninePagePdfPublished, true);
+  assert.equal(withPdf({ ninePagePdfPublished: undefined }).data.release?.classroom?.ninePagePdfPublished, undefined);
+  assert.throws(() => withPdf({ url: classroom.url }), /lesson-specific/);
+  assert.throws(() => withPdf({ url: url + "&md=other" }), /lesson-specific/);
+  assert.throws(() => withPdf({ status: "Draft" }));
+});
+
 test("duplicate canonical source and repeat event identities fail the build", () => {
   assert.equal(canonicalSource("https://www.example.com/notice/?utm_source=test#top"), "https://example.com/notice");
   const duplicateSource = { ...record({ sourceUrl: "https://www.example.com/notice/?utm_source=test#top" }), id: "agent-second" };

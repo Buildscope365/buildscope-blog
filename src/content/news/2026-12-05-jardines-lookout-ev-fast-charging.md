@@ -64,6 +64,7 @@ release:
     - 供電介面、交付條件與合約風險
   classroom:
     status: Published
+    ninePagePdfPublished: true
     url: https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=bb070a5910a24d38958d105f1c49153a
     verifiedAt: "2026-12-08T06:58:59+08:00"
     title: 2026.12.05｜香港工程及新能源基建（會員課堂）
