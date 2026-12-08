@@ -8,8 +8,9 @@ interface Props {
   afterKnowledgeCheck?: boolean;
   heading?: string;
   materialPreview?: boolean;
+  previewPage?: number;
 }
-const { placement, classroom, topic, afterKnowledgeCheck, heading, materialPreview } = Astro.props;
+const { placement, classroom, topic, afterKnowledgeCheck, heading, materialPreview, previewPage = 1 } = Astro.props;
 const showMaterialCTA = placement === "article" && materialPreview && classroom?.ninePagePdfPublished;
 const ctaLocation = afterKnowledgeCheck ? "news_after_knowledge_check" : `news_${placement}`;
 const cards = showMaterialCTA ? (["preview", "followup"] as const) : (["standard"] as const);
@@ -27,7 +28,7 @@ const cards = showMaterialCTA ? (["preview", "followup"] as const) : (["standard
       <p class="brand">BuildScope Learning Lab</p>
       {card === "preview" ? <>
         <h2>完整9頁工程圖解</h2>
-        <p>你現正閱讀第1頁公開預覽。完整9頁工程圖解及 PDF 教材已於 BuildScope Learning Lab 發布，供會員閱讀及下載。</p>
+        <p>你現正閱讀第{previewPage}頁公開預覽。完整9頁工程圖解及 PDF 教材已於 BuildScope Learning Lab 發布，供會員閱讀及下載。</p>
         <p class="tagline">READ · LEARN · APPLY</p>
       </> : <>
         <h2>{heading ?? (afterKnowledgeCheck && card === "standard" ? "延伸學習" : classroom ? "唔止知道發生咩事，更要知道返工點樣用。" : "睇新聞，更要識應用。")}</h2>
