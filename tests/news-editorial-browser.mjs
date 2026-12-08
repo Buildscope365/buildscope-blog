@@ -6,6 +6,8 @@ const base = process.env.PREVIEW_URL || "http://127.0.0.1:4321";
 const shots = process.env.EDITORIAL_SCREENSHOTS;
 const slug = "2026-12-01-ura-nec-new-client-charter";
 const title = "市建局都開始用 NEC，QS 仲可以只識做 VO？";
+const chargingSlug = "2026-12-05-jardines-lookout-ev-fast-charging";
+const chargingCourse = "https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=bb070a5910a24d38958d105f1c49153a";
 const route6Slug = "2026-12-06-route-6-ai-site-management";
 const route6Course = "https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=ee9eac1cc6a84612bf160a0de888854d";
 const course = "https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=82444e71edc94dbc8b22b61322fd5483";
@@ -256,6 +258,7 @@ try {
     assert.equal(await route6Check.locator("details[open]").count(), 3);
     assert.equal(await route6Check.locator("a").count(), 0);
     assert.equal(await route6Check.locator("+ [data-news-knowledge-cta] a").getAttribute("href"), route6Course);
+    assert.equal(await route6.locator(".material-pages").count(), 0);
     assert.equal(await route6.locator("img").count(), 1);
     assert.equal(await route6.locator("img").evaluate(async img => { await img.decode(); return img.naturalWidth; }), 1122);
     assert.equal(await route6.getByRole("region", { name: "專業參考來源" }).getByRole("link").count(), 3);
@@ -263,6 +266,32 @@ try {
     for (const asset of ["02.webp", "04.webp", "complete.pdf"]) {
       assert.equal((await page.request.get(`${base}/images/news/${route6Slug}/${asset}`)).status(), 404);
     }
+    await page.goto(`${base}/news/${chargingSlug}/`);
+    const charging = page.locator("[data-news-page=article]");
+    const cover = charging.locator("#news-cover");
+    const indicators = cover.getByRole("list", { name: "工程圖解頁面" });
+    assert.equal(await cover.getByRole("heading", { name: "工程圖解｜公開預覽" }).count(), 1);
+    assert.equal(await cover.getByText("01/09", { exact: true }).count(), 1);
+    assert.equal(await indicators.getByRole("listitem").count(), 9);
+    assert.match(await indicators.locator('[aria-current="page"]').textContent(), /01.*公開預覽/s);
+    assert.equal(await indicators.getByText("會員專屬", { exact: true }).count(), 8);
+    assert.equal(await indicators.locator("img, a, button").count(), 0);
+    assert.equal(await charging.locator("img").count(), 1);
+    const checkCharging = charging.getByRole("region", { name: /Knowledge Check/ });
+    assert.equal(await checkCharging.locator("details").count(), 3);
+    assert.equal(await checkCharging.locator("a").count(), 0);
+    const chargingCTA = checkCharging.locator("+ [data-news-knowledge-cta]");
+    assert.equal(await chargingCTA.getByRole("heading", { name: "完整9頁工程圖解" }).count(), 1);
+    assert.match(await chargingCTA.innerText(), /READ · LEARN · APPLY/);
+    assert.equal(await chargingCTA.getByRole("link", { name: "閱讀完整9頁工程圖解" }).getAttribute("href"), chargingCourse);
+    assert.equal(await charging.locator(`a[href="${chargingCourse}"]`).count(), 1);
+    assert.equal(await charging.getByRole("region", { name: "專業參考來源" }).getByRole("link").count(), 3);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    for (const asset of ["02.webp", "09.webp", "complete.pdf"]) {
+      assert.equal((await page.request.get(`${base}/images/news/${chargingSlug}/${asset}`)).status(), 404);
+    }
+    await capture(cover, "learning-preview");
+    await capture(chargingCTA, "learning-preview-cta");
     assert.deepEqual(browserErrors, []);
     await context.close();
     console.log(`Editorial v1.1 ${name} PASS`);

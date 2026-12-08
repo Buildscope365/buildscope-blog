@@ -45,7 +45,13 @@ const classroom = z.object({
   verifiedAt: timestamp,
   title: text,
   contents: z.array(text).min(1),
-}).strict();
+  // Set only after checking that the published lesson contains the complete nine-page PDF.
+  ninePagePdfPublished: z.literal(true).optional(),
+}).strict().refine(({ url, ninePagePdfPublished }) => {
+  if (!ninePagePdfPublished) return true;
+  const lessonIds = new URL(url).searchParams.getAll("md");
+  return lessonIds.length === 1 && /^[a-f0-9]{32}$/.test(lessonIds[0]);
+}, "A published nine-page PDF requires a verified lesson-specific URL");
 
 const release = z.object({
   verificationStatus: z.literal("Verified"),
