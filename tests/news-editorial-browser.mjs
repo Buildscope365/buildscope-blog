@@ -285,7 +285,7 @@ try {
     assert.match(await chargingCTA.innerText(), /READ · LEARN · APPLY/);
     assert.equal(await chargingCTA.getByRole("link", { name: "閱讀完整9頁工程圖解" }).getAttribute("href"), chargingCourse);
     const chargingFollowup = chargingCTA.locator("+ [data-news-material-followup]");
-    assert.equal(await chargingFollowup.getByRole("heading", { name: "想識計充電站嘅供電容量、成本同回本期？" }).count(), 1);
+    assert.equal(await chargingFollowup.getByRole("heading", { name: "充電站供電、造價同回本期點計？" }).count(), 1);
     assert.match(await chargingFollowup.innerText(), /2026\.12\.05｜香港工程及新能源基建/);
     const continueLink = chargingFollowup.getByRole("link", { name: "繼續學習完整專題" });
     assert.equal(await continueLink.getAttribute("href"), chargingCourse);
