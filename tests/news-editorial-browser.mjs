@@ -290,7 +290,25 @@ try {
     const continueLink = chargingFollowup.getByRole("link", { name: "繼續學習完整專題" });
     assert.equal(await continueLink.getAttribute("href"), chargingCourse);
     assert.equal(await continueLink.getAttribute("data-cta-location"), "news_material_followup");
-    assert.equal(await charging.locator(`a[href="${chargingCourse}"]`).count(), 2);
+    assert.equal(await charging.locator(`a[href="${chargingCourse}"]`).count(), 3);
+    assert.equal(await charging.locator("[data-news-article-cta]").count(), 1);
+    assert.equal(await chargingCTA.getAttribute("data-news-article-cta"), "true");
+    await goToProgress(0.35);
+    await sticky.waitFor({ state: "hidden" });
+    await goToProgress(0.46);
+    if (name === "mobile") {
+      await sticky.waitFor({ state: "visible" });
+      assert.equal(await sticky.getByRole("link", { name: "繼續學習完整專題" }).getAttribute("href"), chargingCourse);
+      await chargingCTA.scrollIntoViewIfNeeded();
+      await sticky.waitFor({ state: "hidden" });
+      await goToProgress(0.46);
+      await sticky.waitFor({ state: "visible" });
+      await sticky.getByRole("button", { name: "關閉延伸學習提示" }).click();
+      await sticky.waitFor({ state: "hidden" });
+      await page.reload();
+      await goToProgress(0.46);
+    }
+    await sticky.waitFor({ state: "hidden" });
     assert.equal(await charging.getByRole("region", { name: "專業參考來源" }).getByRole("link").count(), 3);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     for (const asset of ["02.webp", "09.webp", "complete.pdf"]) {

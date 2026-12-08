@@ -20,7 +20,7 @@ const cards = showMaterialCTA ? (["preview", "followup"] as const) : (["standard
     "material-primary": card === "preview",
     "material-followup": card === "followup",
   }]} data-news-placement={placement}
-    data-news-article-cta={placement === "article" && !afterKnowledgeCheck && card !== "followup" ? true : undefined}
+    data-news-article-cta={placement === "article" && (card === "preview" || (card === "standard" && !afterKnowledgeCheck)) ? true : undefined}
     data-news-knowledge-cta={afterKnowledgeCheck && card !== "followup" ? true : undefined}
     data-news-material-followup={card === "followup" ? true : undefined}>
     <div>
