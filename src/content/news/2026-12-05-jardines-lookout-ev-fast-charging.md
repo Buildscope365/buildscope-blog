@@ -43,7 +43,7 @@ release:
   learningQuestions:
     - 如果預計通電日期推遲三個月，邊啲測試同開業里程碑需要重排？
     - 如果電動的士佔比提高，你會點調整平均收費、每日輸出電量同回本期假設？
-  knowledgeCheckCtaTitle: 唔止知道發生咩事，更要知道返工點樣用。
+  knowledgeCheckCtaTitle: 想識計充電站嘅供電容量、成本同回本期？
   knowledgeCheck:
     - question: 702 萬港元包括建造充電站嘅費用嗎？
       answer: 702 萬港元係政府公布嘅土地投標金額。做全期估算時，須另計場地工程、接駁及配電、充電機、測試，以及投入服務後嘅電費、維保同設備重置。

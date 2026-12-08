@@ -258,7 +258,7 @@ try {
     assert.equal(await route6Check.locator("details[open]").count(), 3);
     assert.equal(await route6Check.locator("a").count(), 0);
     assert.equal(await route6Check.locator("+ [data-news-knowledge-cta] a").getAttribute("href"), route6Course);
-    assert.equal(await route6.locator(".material-pages").count(), 0);
+    assert.equal(await route6.locator(".material-pages, [data-news-material-followup]").count(), 0);
     assert.equal(await route6.locator("img").count(), 1);
     assert.equal(await route6.locator("img").evaluate(async img => { await img.decode(); return img.naturalWidth; }), 1122);
     assert.equal(await route6.getByRole("region", { name: "專業參考來源" }).getByRole("link").count(), 3);
@@ -284,7 +284,13 @@ try {
     assert.equal(await chargingCTA.getByRole("heading", { name: "完整9頁工程圖解" }).count(), 1);
     assert.match(await chargingCTA.innerText(), /READ · LEARN · APPLY/);
     assert.equal(await chargingCTA.getByRole("link", { name: "閱讀完整9頁工程圖解" }).getAttribute("href"), chargingCourse);
-    assert.equal(await charging.locator(`a[href="${chargingCourse}"]`).count(), 1);
+    const chargingFollowup = chargingCTA.locator("+ [data-news-material-followup]");
+    assert.equal(await chargingFollowup.getByRole("heading", { name: "想識計充電站嘅供電容量、成本同回本期？" }).count(), 1);
+    assert.match(await chargingFollowup.innerText(), /2026\.12\.05｜香港工程及新能源基建/);
+    const continueLink = chargingFollowup.getByRole("link", { name: "繼續學習完整專題" });
+    assert.equal(await continueLink.getAttribute("href"), chargingCourse);
+    assert.equal(await continueLink.getAttribute("data-cta-location"), "news_material_followup");
+    assert.equal(await charging.locator(`a[href="${chargingCourse}"]`).count(), 2);
     assert.equal(await charging.getByRole("region", { name: "專業參考來源" }).getByRole("link").count(), 3);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     for (const asset of ["02.webp", "09.webp", "complete.pdf"]) {
@@ -292,6 +298,7 @@ try {
     }
     await capture(cover, "learning-preview");
     await capture(chargingCTA, "learning-preview-cta");
+    await capture(chargingFollowup, "learning-material-followup");
     assert.deepEqual(browserErrors, []);
     await context.close();
     console.log(`Editorial v1.1 ${name} PASS`);

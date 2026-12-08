@@ -12,31 +12,39 @@ interface Props {
 const { placement, classroom, topic, afterKnowledgeCheck, heading, materialPreview } = Astro.props;
 const showMaterialCTA = placement === "article" && materialPreview && classroom?.ninePagePdfPublished;
 const ctaLocation = afterKnowledgeCheck ? "news_after_knowledge_check" : `news_${placement}`;
+const cards = showMaterialCTA ? (["preview", "followup"] as const) : (["standard"] as const);
 ---
-<aside class:list={["news-learning", { "knowledge-followup": afterKnowledgeCheck }]} data-news-placement={placement}
-  data-news-article-cta={placement === "article" && !afterKnowledgeCheck ? true : undefined}
-  data-news-knowledge-cta={afterKnowledgeCheck ? true : undefined}>
-  <div>
-    <p class="brand">BuildScope Learning Lab</p>
-    {showMaterialCTA ? <>
-      <h2>完整9頁工程圖解</h2>
-      <p>你現正閱讀第1頁公開預覽。完整9頁工程圖解及 PDF 教材已於 BuildScope Learning Lab 發布，供會員閱讀及下載。</p>
-      <p class="tagline">READ · LEARN · APPLY</p>
-    </> : <>
-      <h2>{heading ?? (afterKnowledgeCheck ? "延伸學習" : classroom ? "唔止知道發生咩事，更要知道返工點樣用。" : "睇新聞，更要識應用。")}</h2>
-      <p>{classroom ? classroom.title : topic ?? "由行業資訊，到專業知識，再到實務應用。探索工程圖解、合約知識、實務工具及專業學習內容。"}</p>
-      {classroom && !afterKnowledgeCheck && <ul>{classroom.contents.map((content) => <li>{content}</li>)}</ul>}
-    </>}
-  </div>
-  <a
-    href={classroom?.url ?? learningLabUrl}
-    target="_blank"
-    rel="noopener noreferrer"
-    data-news-event={classroom ? "news_classroom_click" : "news_learning_lab_click"}
-    data-cta-location={ctaLocation}
-    data-destination-type={classroom ? "classroom" : "learning_lab"}
-  >{showMaterialCTA ? "閱讀完整9頁工程圖解" : classroom ? "繼續學習完整專題" : "探索 BuildScope Learning Lab"} <span aria-hidden="true">{showMaterialCTA ? "→" : "↗"}</span></a>
-</aside>
+{cards.map((card) => (
+  <aside class:list={["news-learning", {
+    "knowledge-followup": afterKnowledgeCheck || card === "followup",
+    "material-primary": card === "preview",
+    "material-followup": card === "followup",
+  }]} data-news-placement={placement}
+    data-news-article-cta={placement === "article" && !afterKnowledgeCheck && card !== "followup" ? true : undefined}
+    data-news-knowledge-cta={afterKnowledgeCheck && card !== "followup" ? true : undefined}
+    data-news-material-followup={card === "followup" ? true : undefined}>
+    <div>
+      <p class="brand">BuildScope Learning Lab</p>
+      {card === "preview" ? <>
+        <h2>完整9頁工程圖解</h2>
+        <p>你現正閱讀第1頁公開預覽。完整9頁工程圖解及 PDF 教材已於 BuildScope Learning Lab 發布，供會員閱讀及下載。</p>
+        <p class="tagline">READ · LEARN · APPLY</p>
+      </> : <>
+        <h2>{heading ?? (afterKnowledgeCheck && card === "standard" ? "延伸學習" : classroom ? "唔止知道發生咩事，更要知道返工點樣用。" : "睇新聞，更要識應用。")}</h2>
+        <p>{classroom ? classroom.title : topic ?? "由行業資訊，到專業知識，再到實務應用。探索工程圖解、合約知識、實務工具及專業學習內容。"}</p>
+        {classroom && !afterKnowledgeCheck && card === "standard" && <ul>{classroom.contents.map((content) => <li>{content}</li>)}</ul>}
+      </>}
+    </div>
+    <a
+      href={classroom?.url ?? learningLabUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-news-event={classroom ? "news_classroom_click" : "news_learning_lab_click"}
+      data-cta-location={card === "followup" ? "news_material_followup" : ctaLocation}
+      data-destination-type={classroom ? "classroom" : "learning_lab"}
+    >{card === "preview" ? "閱讀完整9頁工程圖解" : classroom ? "繼續學習完整專題" : "探索 BuildScope Learning Lab"} <span aria-hidden="true">{card === "preview" ? "→" : "↗"}</span></a>
+  </aside>
+))}
 <style>
   .news-learning { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem 2rem; background:#fff6d7; color:#0a1931; padding:clamp(20px,4vw,36px); margin-block:2rem 0; }
   .news-learning h2 { font-size:clamp(1.15rem,2.7vw,1.8rem); margin:0 0 .45rem; line-height:1.35; }
@@ -50,5 +58,10 @@ const ctaLocation = afterKnowledgeCheck ? "news_after_knowledge_check" : `news_$
   .news-learning a:hover { color:#10243b; background:#ffe17a; }
   .news-learning .tagline { color:#ffcc00; margin-top:.8rem; font-size:.75rem; font-weight:800; letter-spacing:.06em; }
   .knowledge-followup { margin-block:0 2rem; padding:clamp(16px,3vw,24px); }
-  @media(max-width:640px) { .news-learning a { width:100%; text-align:center; } }
+  .material-primary { margin-bottom:.75rem; }
+  .material-followup { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+  @media(max-width:640px) {
+    .news-learning a { width:100%; text-align:center; }
+    .material-followup { grid-template-columns:1fr; }
+  }
 </style>
