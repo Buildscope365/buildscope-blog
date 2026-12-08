@@ -11,19 +11,21 @@ release:
   verificationStatus: Verified
   qaStatus: PASS
   publicationStatus: Published
-  authorizationRef: BuildScope 網站擁有人於 2026-12-08 指示上載本新聞專題，按既定規格公開第 1/9 頁
+  authorizationRef: BuildScope 網站擁有人於 2026-12-08 指示本專題改用第 2/9 頁作公開預覽
   eventKey: emsd-fresh-water-cooling-tower-sampling-2026-11
   project: 機電工程署淡水冷卻塔例行水質抽驗
   region: HK
   sourcePublishedOn: 2026-12-07
   originalTitle: 機電署公布淡水冷卻塔退伍軍人桿菌最新抽驗結果
   publishedAt: "2026-12-08T14:15:21+08:00"
+  updatedAt: "2026-12-08T15:11:58+08:00"
+  publicPreviewPage: 2
   cover:
-    alt: 工程圖解第 1/9 頁。冷卻塔驗水合格後，E&M Contractor 是否已完成全部責任？
+    alt: 工程圖解第 2/9 頁。機電署 11 月冷卻塔抽驗結果，涵蓋 44 幢建築物、68 個水樣本，零樣本達到或超出上限。
     type: AI
-    rights: BuildScope 教材封面，按網站擁有人既定規格公開第 1/9 頁
-    width: 864
-    height: 1080
+    rights: BuildScope 抽驗結果圖解，網站擁有人批准本篇公開第 2/9 頁
+    width: 1152
+    height: 1536
   keyPoints:
     - 機電署在 2026 年 12 月 7 日公布 11 月例行抽驗結果，涵蓋 44 幢建築物及 68 個水樣本。
     - 無樣本的退伍軍人桿菌總濃度達到或超過每毫升 1,000 菌落（CFU/mL）的上限。
