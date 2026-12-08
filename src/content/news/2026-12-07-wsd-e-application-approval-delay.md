@@ -19,6 +19,7 @@ release:
   eventOn: 2026-12-03
   originalTitle: 水務署公布資訊保安事故
   publishedAt: "2026-12-07T16:26:00+08:00"
+  updatedAt: "2026-12-08T12:08:54+08:00"
   cover:
     alt: 工程圖解第 1/9 頁。政府電子申請系統停用時，如何評估工程審批延誤和 EOT。
     type: AI
@@ -41,7 +42,7 @@ release:
   learningQuestions:
     - 如果供應商話已遞交申請，你會要求佢交出邊兩份紀錄去確認署方已收件？
     - 如果改用另一款已有一般認可嘅喉管，你會向邊個核對規格、批核程序同落單日期？
-  knowledgeCheckCtaTitle: 睇新聞，更要識應用。
+  knowledgeCheckCtaTitle: 審批延誤點留證同評估 EOT？
   knowledgeCheck:
     - question: 今次係咪所有水務申請都停晒？項目仲可以點交？
       answer: 12 月 5 日公報列出五項暫停嘅電子申請。水務署指申請人可按適用服務指引改用其他途徑。跟進時應核對該服務可用嘅渠道、提交要求同收件紀錄。
@@ -60,6 +61,15 @@ release:
     - 電子申請、有效提交同批核日期
     - Float、關鍵路徑同審批延誤
     - EOT 通知同成本紀錄
+  classroom:
+    status: Published
+    ninePagePdfPublished: true
+    url: https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=c4c255a5c00d4b8d9f02c08e9e3ecccf
+    verifiedAt: "2026-12-08T12:08:54+08:00"
+    title: 2026.12.07｜政府電子申請系統停咗，工程 Approval Delay 點處理？
+    contents:
+      - 九頁工程圖解 PDF
+      - 審批延誤、Programme 同 EOT 紀錄
   relatedResources:
     - pocket-guides
   seoTitle: 水務署電子申請停用｜工程審批延誤與 EOT｜BuildScope

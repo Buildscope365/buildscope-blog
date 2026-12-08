@@ -21,7 +21,7 @@ release:
   originalTitle: 市建局簽署 NEC 新業主約章　秉持協作合約文化追求卓越　九龍城市區更新項目率先應用
   historical: true
   publishedAt: 2026-12-06T05:56:00.498Z
-  updatedAt: 2026-12-06T08:38:41Z
+  updatedAt: "2026-12-08T12:08:54+08:00"
   cover:
     alt: 市建局簽署 NEC 新業主約章專題圖解第 1 頁
     type: AI
@@ -66,8 +66,16 @@ release:
     - Programme 同工序介面
     - QS 同期成本紀錄
   todaysAction: 搵出一宗仍在跟進嘅介面問題。用五分鐘填一行紀錄，寫低發現日期、負責人、受影響嘅 Programme 活動、下一個行動同限期。
+  classroom:
+    status: Published
+    ninePagePdfPublished: true
+    url: https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=82444e71edc94dbc8b22b61322fd5483
+    verifiedAt: "2026-12-08T12:08:54+08:00"
+    title: 2026.12.02｜市建局正式加入 NEC 協作合約行列
+    contents:
+      - 九頁工程圖解 PDF
+      - Early Warning、CE 通知同同期成本紀錄
   relatedResources:
-    - ura-nec-classroom
     - visual-library
   seoTitle: 市建局簽署 NEC 新業主約章｜KC-017 對 QS 有咩啟示？
   seoDescription: 由市建局首份香港版 NEC 合約及九龍城 KC-017，了解 QS 點處理 Early

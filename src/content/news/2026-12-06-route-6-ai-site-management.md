@@ -19,6 +19,7 @@ release:
   eventOn: 2026-12-06
   originalTitle: 財政司司長出席中九龍繞道（九龍灣段）通車儀式致辭（只有中文）（附圖／短片）
   publishedAt: "2026-12-06T22:09:36+08:00"
+  updatedAt: "2026-12-08T12:08:54+08:00"
   cover:
     alt: 六號幹線與 AI 工地管理專題圖解第 1 頁
     type: AI
@@ -62,8 +63,9 @@ release:
     - 檢測責任、驗收同合約紀錄
   classroom:
     status: Published
+    ninePagePdfPublished: true
     url: https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=ee9eac1cc6a84612bf160a0de888854d
-    verifiedAt: "2026-12-06T22:09:36+08:00"
+    verifiedAt: "2026-12-08T12:08:54+08:00"
     title: 2026.12.06｜六號幹線全面開通
     contents:
       - 九頁工程圖解 PDF

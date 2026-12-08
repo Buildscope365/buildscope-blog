@@ -11,6 +11,8 @@ const chargingCourse = "https://www.skool.com/buildscope-learning-lab-1916/class
 const route6Slug = "2026-12-06-route-6-ai-site-management";
 const route6Course = "https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=ee9eac1cc6a84612bf160a0de888854d";
 const course = "https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=82444e71edc94dbc8b22b61322fd5483";
+const wsdSlug = "2026-12-07-wsd-e-application-approval-delay";
+const wsdCourse = "https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=c4c255a5c00d4b8d9f02c08e9e3ecccf";
 const browser = await chromium.launch({ executablePath: process.env.NEWS_CHROMIUM || undefined });
 if (shots) await mkdir(shots, { recursive: true });
 
@@ -51,7 +53,21 @@ async function checkCompactRow(row) {
   assert.match(await row.innerText(), /NEC及合約管理/);
   assert.match(await row.locator(".row-summary").innerText(), /市建局/);
   assert.equal(await row.getByRole("link", { name: "閱讀專題", exact: true }).getAttribute("href"), `/news/${slug}/`);
-  assert.equal(await row.locator(".row-learning").isVisible(), false);
+  assert.equal(await row.locator(".row-learning").isVisible(), true);
+}
+
+async function checkMaterialCards(article, lessonUrl, headline, lessonTitle) {
+  const pages = article.getByRole("list", { name: "工程圖解頁面" });
+  assert.equal(await pages.getByRole("listitem").count(), 9);
+  assert.equal(await pages.getByText("會員專屬", { exact: true }).count(), 8);
+  assert.equal(await pages.locator("img, a, button").count(), 0);
+  const first = article.locator("[data-news-knowledge-cta][data-news-article-cta]");
+  const second = first.locator("+ [data-news-material-followup]");
+  assert.equal(await first.getByRole("link", { name: "閱讀完整9頁工程圖解" }).getAttribute("href"), lessonUrl);
+  assert.equal(await second.getByRole("heading", { name: headline, exact: true }).count(), 1);
+  assert.equal(await second.getByText(lessonTitle, { exact: true }).count(), 1);
+  assert.equal(await second.getByRole("link", { name: "繼續學習完整專題" }).getAttribute("href"), lessonUrl);
+  assert.equal(await article.locator("[data-sticky-learning] a").getAttribute("href"), lessonUrl);
 }
 
 async function checkNewsNavigation(page, name) {
@@ -184,7 +200,7 @@ try {
         if (event.target instanceof Element && event.target.closest("[data-sticky-learning] a")) event.preventDefault();
       }));
       await sticky.getByRole("link").click();
-      await page.waitForFunction(() => window.dataLayer?.some(row => row[1] === "news_learning_lab_click" && row[2]?.cta_location === "news_article_sticky"));
+      await page.waitForFunction(() => window.dataLayer?.some(row => row[1] === "news_classroom_click" && row[2]?.cta_location === "news_article_sticky"));
       const cookie = await page.getByRole("button", { name: "Cookie 設定" }).boundingBox();
       const bar = await sticky.boundingBox();
       assert.ok(bar.y + bar.height < cookie.y);
@@ -211,22 +227,17 @@ try {
     assert.match(await details.nth(1).innerText(), /2026 年 8 月批出/);
     assert.equal(await check.locator("a").count(), 0);
     const followup = check.locator("+ [data-news-knowledge-cta]");
-    assert.equal(await followup.getByRole("heading", { name: "想深入掌握 NEC 合約管理？", exact: true }).count(), 1);
-    assert.match(await followup.innerText(), /BuildScope Learning Lab/);
-    assert.match(await followup.innerText(), /市建局都開始用 NEC/);
-    const followupLink = followup.getByRole("link", { name: /探索 BuildScope Learning Lab/ });
-    assert.equal(await followupLink.getAttribute("href"), "https://www.skool.com/buildscope-learning-lab-1916");
+    const followupLink = followup.getByRole("link", { name: "閱讀完整9頁工程圖解" });
+    await checkMaterialCards(article, course, "想深入掌握 NEC 合約管理？", "2026.12.02｜市建局正式加入 NEC 協作合約行列");
     const references = page.getByRole("region", { name: "專業參考來源" });
     const reference = references.getByRole("link", { name: "NEC101 Early Warning 專業參考" });
     assert.match(await reference.getAttribute("href"), /^https:\/\/www\.neccontract\.com\/.+\.pdf/);
     assert.equal(await references.getByRole("link", { name: "市建局原文" }).count(), 1);
     assert.equal(await references.locator("+ .back-news").count(), 1);
-    assert.equal(await page.locator('a[href="' + course + '"]').count(), 0);
     await capture(check, "knowledge");
     const showcase = page.getByRole("region", { name: "教材展示" });
     assert.match(await showcase.innerText(), /Programme 同工序介面/);
-    assert.equal(await showcase.getByRole("link", { name: /探索 BuildScope Learning Lab/ }).getAttribute("href"),
-      "https://www.skool.com/buildscope-learning-lab-1916");
+    assert.equal(await showcase.locator("[data-news-article-cta]").count(), 0);
     await capture(showcase, "showcase");
 
     if (name === "desktop") {
@@ -234,15 +245,15 @@ try {
       await page.getByRole("button", { name: "接受分析 Cookie" }).click();
     }
     await page.evaluate(() => document.addEventListener("click", event => {
-      if (event.target instanceof Element && event.target.closest("[data-news-article-cta] a, [data-news-knowledge-cta] a, .professional-references a")) event.preventDefault();
+      if (event.target instanceof Element && event.target.closest("[data-news-article-cta] a, [data-news-knowledge-cta] a, [data-news-material-followup] a, .professional-references a")) event.preventDefault();
     }));
     await followupLink.click();
-    await page.waitForFunction(() => window.dataLayer?.some(row => row[1] === "news_learning_lab_click" && row[2]?.cta_location === "news_after_knowledge_check"));
+    await page.waitForFunction(() => window.dataLayer?.some(row => row[1] === "news_classroom_click" && row[2]?.cta_location === "news_after_knowledge_check"));
     await reference.click();
     await page.waitForFunction(() => window.dataLayer?.some(row => row[1] === "news_source_click" && row[2]?.cta_location === "news_professional_references"));
-    await showcase.getByRole("link", { name: /探索 BuildScope Learning Lab/ }).click();
-    await page.waitForFunction(() => window.dataLayer?.some(row => row[1] === "news_learning_lab_click" && row[2]?.cta_location === "news_article"));
-    const lastPageEvent = await page.evaluate(() => [...window.dataLayer].filter(row => row[1] === "news_learning_lab_click" && row[2]?.cta_location === "news_article").length);
+    await article.locator("[data-news-material-followup] a").click();
+    await page.waitForFunction(() => window.dataLayer?.some(row => row[1] === "news_classroom_click" && row[2]?.cta_location === "news_material_followup"));
+    const lastPageEvent = await page.evaluate(() => [...window.dataLayer].filter(row => row[1] === "news_classroom_click" && row[2]?.cta_location === "news_material_followup").length);
     assert.equal(lastPageEvent, 1);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     for (const path of [`/images/news/${slug}/04.webp`, `/images/news/${slug}/complete.pdf`, "/news/northern-metropolis-procurement/"]) {
@@ -258,7 +269,7 @@ try {
     assert.equal(await route6Check.locator("details[open]").count(), 3);
     assert.equal(await route6Check.locator("a").count(), 0);
     assert.equal(await route6Check.locator("+ [data-news-knowledge-cta] a").getAttribute("href"), route6Course);
-    assert.equal(await route6.locator(".material-pages, [data-news-material-followup]").count(), 0);
+    await checkMaterialCards(route6, route6Course, "想識評估 AI 檢測嘅成效同回本期？", "2026.12.06｜六號幹線全面開通");
     assert.equal(await route6.locator("img").count(), 1);
     assert.equal(await route6.locator("img").evaluate(async img => { await img.decode(); return img.naturalWidth; }), 1122);
     assert.equal(await route6.getByRole("region", { name: "專業參考來源" }).getByRole("link").count(), 3);
@@ -266,6 +277,14 @@ try {
     for (const asset of ["02.webp", "04.webp", "complete.pdf"]) {
       assert.equal((await page.request.get(`${base}/images/news/${route6Slug}/${asset}`)).status(), 404);
     }
+    await page.goto(`${base}/news/${wsdSlug}/`);
+    const wsd = page.locator("[data-news-page=article]");
+    await checkMaterialCards(wsd, wsdCourse, "審批延誤點留證同評估 EOT？", "2026.12.07｜政府電子申請系統停咗，工程 Approval Delay 點處理？");
+    assert.equal(await wsd.locator("img").count(), 1);
+    for (const asset of ["02.webp", "09.webp", "complete.pdf"]) {
+      assert.equal((await page.request.get(`${base}/images/news/${wsdSlug}/${asset}`)).status(), 404);
+    }
+
     await page.goto(`${base}/news/${chargingSlug}/`);
     const charging = page.locator("[data-news-page=article]");
     const cover = charging.locator("#news-cover");
