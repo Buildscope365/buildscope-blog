@@ -11,7 +11,7 @@ release:
   verificationStatus: Verified
   qaStatus: PASS
   publicationStatus: Published
-  authorizationRef: BuildScope 網站擁有人於 2026-12-09 指示上載本專題
+  authorizationRef: BuildScope 網站擁有人於 2026-12-09 批准上載本專題及公開第 1 至 2 頁
   eventKey: rchd-gfa-incentive-enhancements-permanent-2026-12
   project: 殘疾人士院舍鼓勵計劃優化措施恆常化
   region: HK
@@ -24,6 +24,10 @@ release:
     alt: 第 1/9 頁工程圖解，示意合資格院舍的地契 GFA 豁免，以及地契、規劃和建築審批三方面的限制。
     type: AI
     rights: BuildScope 供應的工程圖解第 1/9 頁，供本新聞公開預覽
+    width: 1229
+    height: 1536
+  secondPublicPreview:
+    alt: 第 2/9 頁工程圖解，列出院舍地價與地契 GFA 豁免、面積上限、適用項目及社會福利署支持要求。
     width: 1229
     height: 1536
   keyPoints:

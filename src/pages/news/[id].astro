@@ -18,6 +18,8 @@ const cover = news.cover && newsAsset(item.id, "cover.webp");
 const showMaterialPreview = Boolean(cover && !news.previews && news.classroom?.ninePagePdfPublished);
 const previewPage = news.publicPreviewPage ?? 1;
 const previewPageLabel = String(previewPage).padStart(2, "0");
+const secondPreview = news.secondPublicPreview;
+const publicPages = secondPreview ? [1, 2] : [previewPage];
 const classroomPrefix = learningLabUrl + "/classroom/";
 const resources = [...new Set(news.relatedResources ?? [])].filter((id) => {
   const href = resourceLinks[id].href;
@@ -81,14 +83,20 @@ const jsonLd = {
       {cover && <div id="news-cover" class="article-cover">
         {showMaterialPreview && <div class="material-preview-heading">
           <h2>工程圖解｜公開預覽</h2>
-          <span aria-label={`第 ${previewPage} 頁，共 9 頁`}>{previewPageLabel}/09</span>
+          {secondPreview ? <span aria-label="第 1 至 2 頁，共 9 頁">01–02/09</span>
+            : <span aria-label={`第 ${previewPage} 頁，共 9 頁`}>{previewPageLabel}/09</span>}
         </div>}
         <NewsCover item={item} eager />
+        {secondPreview && <figure class="second-preview">
+          <img src={newsAsset(item.id, "02.webp")} alt={secondPreview.alt}
+            width={secondPreview.width} height={secondPreview.height} loading="lazy" decoding="async" />
+          <figcaption>AI概念示意圖，非實際項目照片或設計</figcaption>
+        </figure>}
         {showMaterialPreview && <ol class="material-pages" role="list" aria-label="工程圖解頁面">
           {Array.from({ length: 9 }, (_, index) => index + 1).map((page) => (
-            <li class:list={[{ "public-page": page === previewPage }]} aria-current={page === previewPage ? "page" : undefined}>
+            <li class:list={[{ "public-page": publicPages.includes(page) }]} aria-current={page === previewPage ? "page" : undefined}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                {page === previewPage ? <>
+                {publicPages.includes(page) ? <>
                   <rect x="3" y="4" width="18" height="16" rx="2" />
                   <circle cx="8" cy="9" r="1" />
                   <path d="m3 16 5-4 4 3 4-5 5 5" />
@@ -98,7 +106,7 @@ const jsonLd = {
                 </>}
               </svg>
               <span>0{page}</span>
-              <span class="screen-reader-only"> {page === previewPage ? "公開預覽" : "會員專屬"}</span>
+              <span class="screen-reader-only"> {publicPages.includes(page) ? "公開預覽" : "會員專屬"}</span>
             </li>
           ))}
         </ol>}
@@ -115,7 +123,7 @@ const jsonLd = {
         ))}
       </section>}
       {news.knowledgeCheck && <NewsLearningLabCTA placement="article" afterKnowledgeCheck heading={news.knowledgeCheckCtaTitle}
-        classroom={news.classroom} topic={data.title} materialPreview={showMaterialPreview} previewPage={previewPage} />}
+        classroom={news.classroom} topic={data.title} materialPreview={showMaterialPreview} previewPage={previewPage} secondPreview={Boolean(secondPreview)} />}
       <section><h2>工程人值得思考的問題</h2>
         <ol>{news.learningQuestions.map((question) => <li>{question}</li>)}</ol>
         <p><strong>今日小行動</strong> {news.todaysAction}</p>
@@ -147,7 +155,7 @@ const jsonLd = {
         {cover && <a href="#news-cover" data-news-event="news_related_resource_click"
           data-news-resource="article_public_cover" data-cta-location="news_showcase" data-destination-type="public_preview">重溫公開圖解 ↑</a>}
         {(!showMaterialPreview || !news.knowledgeCheck) && <NewsLearningLabCTA placement="article" classroom={news.classroom}
-          topic={news.learningFocus ? data.title : undefined} materialPreview={showMaterialPreview} previewPage={previewPage} />}
+          topic={news.learningFocus ? data.title : undefined} materialPreview={showMaterialPreview} previewPage={previewPage} secondPreview={Boolean(secondPreview)} />}
       </section>
       {professionalReferences.size > 0 && <section class="professional-references" aria-labelledby="news-references-title">
         <h2 id="news-references-title">專業參考來源</h2>
@@ -194,6 +202,9 @@ const jsonLd = {
   .article-cover { margin-block:0 2rem; scroll-margin-top:6rem; }
   .article-cover :global(img) { width:auto; max-width:100%; max-height:680px; margin-inline:auto; }
   .article-cover :global(figcaption) { text-align:center; }
+  .second-preview { margin:1rem 0 0; }
+  .second-preview img { display:block; height:auto; object-fit:contain; }
+  .second-preview figcaption { margin-top:.4rem; font-size:.8rem; }
   .material-preview-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.65rem; color:#10243b; }
   .material-preview-heading h2 { margin:0; font-size:clamp(1.05rem,3vw,1.4rem); line-height:1.3; }
   .material-preview-heading span { font-size:.9rem; font-weight:800; font-variant-numeric:tabular-nums; }

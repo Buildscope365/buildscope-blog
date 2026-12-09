@@ -92,12 +92,20 @@ const release = z.object({
     height: z.number().int().positive(),
   }).strict().optional(),
   publicPreviewPage: z.number().int().min(1).max(9).optional(),
+  secondPublicPreview: z.object({
+    alt: text,
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+  }).strict().optional(),
   previews: z.tuple([text, text, text]).optional(),
   classroom: classroom.optional(),
   relatedResources: z.array(z.enum(Object.keys(resourceLinks) as [keyof typeof resourceLinks, ...(keyof typeof resourceLinks)[]])).max(4).optional(),
 }).strict().refine((value) => !value.previews || value.classroom, "Preview pages require a verified published lesson")
   .refine((value) => value.publicPreviewPage === undefined || Boolean(value.cover && !value.previews && value.classroom?.ninePagePdfPublished),
     "A selected public preview page requires a cover and a verified nine-page lesson")
+  .refine((value) => !value.secondPublicPreview || Boolean(
+    value.cover && !value.previews && value.classroom?.ninePagePdfPublished && (value.publicPreviewPage ?? 1) === 1
+  ), "A second approved preview requires page 1 and a verified nine-page lesson")
   .refine((value) => !value.updatedAt || Date.parse(value.updatedAt) >= Date.parse(value.publishedAt), "Update precedes publication")
   .refine((value) => !value.classroom || Date.parse(value.classroom.verifiedAt) <= Date.parse(value.updatedAt ?? value.publishedAt), "Classroom verification follows the release");
 
@@ -143,6 +151,7 @@ export function isPublicNews(item: NewsRecord): item is PublicNews {
 export function newsAssetNames(item: PublicNews): string[] {
   return [
     ...(item.data.release.cover ? ["cover.webp"] : []),
+    ...(item.data.release.secondPublicPreview ? ["02.webp"] : []),
     ...(item.data.release.previews ? ["01.webp", "02.webp", "03.webp"] : []),
   ].map((file) => `${item.id}/${file}`);
 }
