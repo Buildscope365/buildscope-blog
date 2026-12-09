@@ -1,19 +1,23 @@
 ---
 import type { ReaderSlide } from "../data/readers";
 
-interface Props { slides: ReaderSlide[]; title: string; }
-const { slides, title } = Astro.props;
+interface Props {
+  slides: (ReaderSlide & { width?: number; height?: number })[];
+  title: string;
+  newsPreview?: boolean;
+}
+const { slides, title, newsPreview } = Astro.props;
 ---
 
-<section class="carousel-shell" data-carousel data-active-index="0" data-is-complete="false" aria-label={`${title}，${slides.length} 張圖解`} aria-roledescription="carousel" tabindex="0">
+<section class:list={["carousel-shell", { "news-preview": newsPreview }]} data-carousel data-active-index="0" data-is-complete="false" aria-label={`${title}，${slides.length} 張圖解`} aria-roledescription="carousel" tabindex="0">
   <div class="carousel-topline">
-    <p>Visual explainer</p>
+    {!newsPreview && <p>Visual explainer</p>}
     <p class="carousel-counter" aria-live="polite"><span data-current>01</span><span aria-hidden="true"> / </span><span class="visually-hidden">，共</span><span>{String(slides.length).padStart(2, "0")}</span></p>
   </div>
   <div class="carousel-stage" data-stage>
     {slides.map((slide, index) => (
       <figure class:list={["carousel-slide", index !== 0 && "is-hidden"]} data-slide aria-hidden={index !== 0 ? "true" : "false"}>
-        <img src={slide.src} alt={`${String(index + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")} — ${slide.alt}`} width="1080" height="1350" loading={index === 0 ? "eager" : "lazy"} fetchpriority={index === 0 ? "high" : "auto"} draggable="false" />
+        <img src={slide.src} alt={`${String(index + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")} — ${slide.alt}`} width={slide.width ?? 1080} height={slide.height ?? 1350} loading={index === 0 ? "eager" : "lazy"} fetchpriority={index === 0 ? "high" : "auto"} draggable="false" />
         <figcaption class="visually-hidden">{slide.label}</figcaption>
       </figure>
     ))}
@@ -24,7 +28,7 @@ const { slides, title } = Astro.props;
     <div class="carousel-dots" aria-label="選擇 Carousel 頁面">
       {slides.map((slide, index) => <button class:list={["carousel-dot", index === 0 && "is-active"]} type="button" data-dot data-index={index} aria-label={`前往第 ${index + 1} 張：${slide.label}`} aria-current={index === 0 ? "true" : undefined}></button>)}
     </div>
-    <p class="swipe-hint"><span aria-hidden="true">←</span> 手機左右 Swipe <span aria-hidden="true">→</span></p>
+    <p class="swipe-hint"><span aria-hidden="true">←</span> {newsPreview ? "左右滑動切換" : "手機左右 Swipe"} <span aria-hidden="true">→</span></p>
   </div>
 </section>
 
@@ -47,6 +51,14 @@ const { slides, title } = Astro.props;
   .carousel-dot { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: #d1d5db; cursor: pointer; transition: .2s ease; }
   .carousel-dot.is-active { width: 26px; border-radius: 999px; background: var(--orange); }
   .swipe-hint { margin: 0; color: var(--muted); font-size: .78rem; font-weight: 700; }
+  .news-preview { width: min(100%, 34rem); }
+  .news-preview:focus-visible { outline: 2px solid #10243b; outline-offset: 4px; }
+  .news-preview .carousel-topline { justify-content: flex-end; }
+  .news-preview .carousel-controls { gap: 0; padding-top: 0; }
+  .news-preview .carousel-dot { display: grid; place-items: center; width: 44px; height: 44px; background: none; }
+  .news-preview .carousel-dot::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #64748b; }
+  .news-preview .carousel-dot.is-active::before { width: 24px; border-radius: 999px; background: #10243b; }
+  .news-preview .carousel-arrow:hover:not(:disabled) { background: #10243b; }
   @media (min-width: 768px) { .carousel-arrow { display: grid; } .swipe-hint { display: none; } }
 </style>
 

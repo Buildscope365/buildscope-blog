@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import CarouselViewer from "../../components/CarouselViewer.astro";
 import NewsAnalytics from "../../components/news/NewsAnalytics.astro";
 import NewsStickyCTA from "../../components/news/NewsStickyCTA.astro";
 import NewsCover from "../../components/news/NewsCover.astro";
@@ -20,6 +21,10 @@ const previewPage = news.publicPreviewPage ?? 1;
 const previewPageLabel = String(previewPage).padStart(2, "0");
 const secondPreview = news.secondPublicPreview;
 const publicPages = secondPreview ? [1, 2] : [previewPage];
+const previewSlides = cover && news.cover && secondPreview ? [
+  { src: cover, label: "第 1/9 頁", alt: news.cover.alt, width: news.cover.width, height: news.cover.height },
+  { src: newsAsset(item.id, "02.webp"), label: "第 2/9 頁", ...secondPreview },
+] : undefined;
 const classroomPrefix = learningLabUrl + "/classroom/";
 const resources = [...new Set(news.relatedResources ?? [])].filter((id) => {
   const href = resourceLinks[id].href;
@@ -86,15 +91,13 @@ const jsonLd = {
           {secondPreview ? <span aria-label="第 1 至 2 頁，共 9 頁">01–02/09</span>
             : <span aria-label={`第 ${previewPage} 頁，共 9 頁`}>{previewPageLabel}/09</span>}
         </div>}
-        <NewsCover item={item} eager />
-        {secondPreview && <figure class="second-preview">
-          <img src={newsAsset(item.id, "02.webp")} alt={secondPreview.alt}
-            width={secondPreview.width} height={secondPreview.height} loading="lazy" decoding="async" />
+        {previewSlides ? <figure class="news-preview-carousel">
+          <CarouselViewer slides={previewSlides} title="工程圖解公開預覽" newsPreview />
           <figcaption>AI概念示意圖，非實際項目照片或設計</figcaption>
-        </figure>}
+        </figure> : <NewsCover item={item} eager />}
         {showMaterialPreview && <ol class="material-pages" role="list" aria-label="工程圖解頁面">
           {Array.from({ length: 9 }, (_, index) => index + 1).map((page) => (
-            <li class:list={[{ "public-page": publicPages.includes(page) }]} aria-current={page === previewPage ? "page" : undefined}>
+            <li class:list={[{ "public-page": publicPages.includes(page) }]} aria-current={!previewSlides && page === previewPage ? "page" : undefined}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 {publicPages.includes(page) ? <>
                   <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -200,11 +203,10 @@ const jsonLd = {
   .knowledge-check summary { cursor:pointer; font-weight:700; }
   .news-body .knowledge-check { margin-bottom:1rem; }
   .article-cover { margin-block:0 2rem; scroll-margin-top:6rem; }
-  .article-cover :global(img) { width:auto; max-width:100%; max-height:680px; margin-inline:auto; }
+  .article-cover > :global(figure:not(.news-preview-carousel)) :global(img) { width:auto; max-width:100%; max-height:680px; margin-inline:auto; }
   .article-cover :global(figcaption) { text-align:center; }
-  .second-preview { margin:1rem 0 0; }
-  .second-preview img { display:block; height:auto; object-fit:contain; }
-  .second-preview figcaption { margin-top:.4rem; font-size:.8rem; }
+  .news-preview-carousel { margin:0; }
+  .news-preview-carousel > figcaption { margin-top:.4rem; font-size:.8rem; }
   .material-preview-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.65rem; color:#10243b; }
   .material-preview-heading h2 { margin:0; font-size:clamp(1.05rem,3vw,1.4rem); line-height:1.3; }
   .material-preview-heading span { font-size:.9rem; font-weight:800; font-variant-numeric:tabular-nums; }
