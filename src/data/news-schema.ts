@@ -91,6 +91,7 @@ const release = z.object({
     width: z.number().int().positive(),
     height: z.number().int().positive(),
   }).strict().optional(),
+  standalonePublicPreview: z.literal(true).optional(),
   publicPreviewPage: z.number().int().min(1).max(9).optional(),
   secondPublicPreview: z.object({
     alt: text,
@@ -101,6 +102,9 @@ const release = z.object({
   classroom: classroom.optional(),
   relatedResources: z.array(z.enum(Object.keys(resourceLinks) as [keyof typeof resourceLinks, ...(keyof typeof resourceLinks)[]])).max(4).optional(),
 }).strict().refine((value) => !value.previews || value.classroom, "Preview pages require a verified published lesson")
+  .refine((value) => !value.standalonePublicPreview || Boolean(
+    value.cover && !value.previews && value.knowledgeCheck && value.classroom
+  ), "A standalone public preview requires a cover, a knowledge check and a verified lesson")
   .refine((value) => value.publicPreviewPage === undefined || Boolean(value.cover && !value.previews && value.classroom?.ninePagePdfPublished),
     "A selected public preview page requires a cover and a verified nine-page lesson")
   .refine((value) => !value.secondPublicPreview || Boolean(
