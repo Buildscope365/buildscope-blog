@@ -19,7 +19,6 @@ release:
   originalTitle: Tender for the Provision of Remote Site Monitoring Service (RSMS) for the Hong Kong Housing Authority
   historical: true
   publishedAt: '2026-12-10T22:54:55+08:00'
-  standalonePublicPreview: true
   cover:
     alt: 工地遙控影像服務工程圖解第 01/09 頁，展示工地、攝影機和監察畫面。AI概念示意圖，非實際項目照片或設計。
     type: AI
@@ -55,7 +54,7 @@ release:
     answer: 未必。影像可以佐證事件，但仍須按實際合約評估責任、通知要求、因果關係、Programme Impact 及相關權利；EOT 與額外費用亦須分別評估。不能單靠影像推定索償成立。
     sourceUrl: https://www.scl.org.uk/resources/delay-disruption-protocol
     sourceLabel: Society of Construction Law｜Delay and Disruption Protocol 第 2 版（實務參考）
-  knowledgeCheckCtaTitle: 工地遙控影像服務｜由 CCTV 到 Contract Evidence
+  knowledgeCheckCtaTitle: 唔止知道發生咩事，更要知道返工點樣用。
   todaysAction: 了解你現有地盤影像保存期限，以及重要事件影像有冇連結至 Site Diary 或 Delay Register；按適用私隱及存取要求保存資料。
   learningFocus:
   - 工地遙控影像系統及儲存量
