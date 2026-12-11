@@ -17,8 +17,7 @@ const { data } = item;
 const news = data.release;
 const cover = news.cover && newsAsset(item.id, "cover.webp");
 const showMaterialPreview = Boolean(cover && !news.previews && news.classroom?.ninePagePdfPublished);
-const showStandalonePreview = Boolean(news.standalonePublicPreview && !showMaterialPreview);
-const showPublicPreview = showMaterialPreview || showStandalonePreview;
+const hasLessonWithoutPublishedPdf = Boolean(news.knowledgeCheck && news.classroom && !news.classroom.ninePagePdfPublished);
 const previewPage = news.publicPreviewPage ?? 1;
 const previewPageLabel = String(previewPage).padStart(2, "0");
 const secondPreview = news.secondPublicPreview;
@@ -88,7 +87,7 @@ const jsonLd = {
         <a href="#news-facts">閱讀新聞事實 ↓</a>
       </section>
       {cover && <div id="news-cover" class="article-cover">
-        {showPublicPreview && <div class="material-preview-heading">
+        {showMaterialPreview && <div class="material-preview-heading">
           <h2>工程圖解｜公開預覽</h2>
           {secondPreview ? <span aria-label="第 1 至 2 頁，共 9 頁">01–02/09</span>
             : <span aria-label={`第 ${previewPage} 頁，共 9 頁`}>{previewPageLabel}/09</span>}
@@ -97,7 +96,7 @@ const jsonLd = {
           <CarouselViewer slides={previewSlides} title="工程圖解公開預覽" newsPreview />
           <figcaption>AI概念示意圖，非實際項目照片或設計</figcaption>
         </figure> : <NewsCover item={item} eager />}
-        {showPublicPreview && <ol class="material-pages" role="list" aria-label="工程圖解頁面">
+        {showMaterialPreview && <ol class="material-pages" role="list" aria-label="工程圖解頁面">
           {Array.from({ length: 9 }, (_, index) => index + 1).map((page) => (
             <li class:list={[{ "public-page": publicPages.includes(page) }]} aria-current={!previewSlides && page === previewPage ? "page" : undefined}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -111,7 +110,7 @@ const jsonLd = {
                 </>}
               </svg>
               <span>0{page}</span>
-              <span class="screen-reader-only"> {publicPages.includes(page) ? "公開預覽" : showStandalonePreview ? "未公開" : "會員專屬"}</span>
+              <span class="screen-reader-only"> {publicPages.includes(page) ? "公開預覽" : "會員專屬"}</span>
             </li>
           ))}
         </ol>}
@@ -159,7 +158,7 @@ const jsonLd = {
         {news.learningFocus && <ul class="focus-topics">{news.learningFocus.map((topic) => <li>{topic}</li>)}</ul>}
         {cover && <a href="#news-cover" data-news-event="news_related_resource_click"
           data-news-resource="article_public_cover" data-cta-location="news_showcase" data-destination-type="public_preview">重溫公開圖解 ↑</a>}
-        {(!showPublicPreview || !news.knowledgeCheck) && <NewsLearningLabCTA placement="article" classroom={news.classroom}
+        {(!showMaterialPreview || !news.knowledgeCheck) && !hasLessonWithoutPublishedPdf && <NewsLearningLabCTA placement="article" classroom={news.classroom}
           topic={news.learningFocus ? data.title : undefined} materialPreview={showMaterialPreview} previewPage={previewPage} secondPreview={Boolean(secondPreview)} />}
       </section>
       {professionalReferences.size > 0 && <section class="professional-references" aria-labelledby="news-references-title">
@@ -171,7 +170,7 @@ const jsonLd = {
       </section>}
       <p class="back-news"><a href="/news/">← 瀏覽更多工程新聞</a></p>
     </div>
-    {!showStandalonePreview && <NewsStickyCTA item={item} />}
+    {!hasLessonWithoutPublishedPdf && <NewsStickyCTA item={item} />}
   </article>
   <NewsAnalytics />
 </BaseLayout>
