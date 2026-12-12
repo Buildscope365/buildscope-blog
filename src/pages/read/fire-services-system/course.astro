@@ -1,0 +1,150 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { Content, getHeadings } from "../../../content/course-material/fire-services.md";
+
+const title = "#059/100｜Fire Services 系統點運作？火警時究竟邊樣嘢先郁？";
+const description = "由 Smoke Detector、Fire Alarm Panel、Sprinkler、Fire Pump 到 Smoke Extraction System，六堂拆解消防系統、Cause & Effect Matrix 及聯動驗收。";
+const image = "/images/courses/fire-services/overview.webp";
+const lessons = (await getHeadings()).filter(({ text }) => text.startsWith("Lesson "));
+---
+
+<BaseLayout title={`${title} | BuildScope`} description={description} image={image} type="article">
+  <article class="fire-course">
+    <header>
+      <a href="/read/fire-services-system/">← 返回消防系統圖解</a>
+      <p class="course-series">BUILDSCOPE 100 · BUILDING SERVICES</p>
+      <h1>{title}</h1>
+    </header>
+    <nav aria-label="課堂目錄">
+      <ol>
+        {lessons.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+      </ol>
+    </nav>
+    <div class="course-body">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .fire-course {
+    width: min(100% - 2rem, 52rem);
+    margin-inline: auto;
+    padding-block: 2rem 4rem;
+    color: #0b1b2f;
+    overflow-wrap: anywhere;
+  }
+  header {
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    border-radius: 12px;
+    color: white;
+    background: #0b1b2f;
+  }
+  header a, .course-series { color: #ffd84a; }
+  .course-series { margin-block: 1.5rem .65rem; font-size: .82rem; font-weight: 900; }
+  h1 { margin: 0; color: inherit; font-size: clamp(1.85rem, 5vw, 3.25rem); }
+  nav { margin-block: 1.25rem; padding: 1rem 1.35rem; border: 1px solid #d5dce3; border-radius: 10px; }
+  nav ol { list-style: none; margin: 0; padding: 0; }
+  nav a { display: inline-block; padding-block: .35rem; font-weight: 700; }
+  .course-body { line-height: 1.8; }
+  .course-body :global(h2) { margin-top: 2.8rem; padding-top: 1rem; border-top: 3px solid #ffc107; scroll-margin-top: 6rem; }
+  .course-body :global(h3) { margin-top: 1.6rem; }
+  .course-body :global(figure) { margin: 1.4rem 0; }
+  .course-body :global(figure img) { display: block; width: auto; max-width: 100%; height: auto; max-height: 38rem; object-fit: contain; border-radius: 8px; }
+  .course-body :global(figcaption) { margin-top: .35rem; color: #52647a; font-size: .85rem; }
+  .course-body :global(table) { width: 100%; table-layout: fixed; margin-block: 1.25rem; border-collapse: collapse; font-size: .92em; }
+  .course-body :global(th), .course-body :global(td) { padding: .5rem; border: 1px solid #cbd4df; text-align: start; vertical-align: top; }
+  .course-body :global(th) { background: #eef2f6; }
+  .course-body :global(blockquote) { margin: 1.25rem 0; padding: .2rem 1rem; border-left: 4px solid #e8ad00; background: #fff8df; }
+  .course-body :global(.course-widget), .course-body :global(.course-pathways > div) { margin-block: 1rem; padding: 1rem; border: 1px solid #d5dce3; border-radius: 10px; background: #f5f7fb; }
+  .course-body :global(.course-pathways) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; }
+  .course-body :global(.course-pathways h4) { margin: 0; }
+  .course-body :global(.course-widget summary) { cursor: pointer; font-weight: 700; padding-block: .4rem; }
+  .course-body :global(.course-widget input[type="number"]) { width: 6rem; padding: .35rem; border: 1px solid #52647a; border-radius: 5px; background: white; }
+  .course-body :global(.course-widget output) { display: block; padding-block: .35rem; font-weight: 700; }
+  .course-body :global(.course-widget dd) { margin: 0 0 .4rem; font-weight: 700; }
+  .course-body :global(.check-fields label), .course-body :global(.course-widget fieldset label) { display: flex; align-items: flex-start; gap: .7rem; padding-block: .4rem; cursor: pointer; }
+  .course-body :global(.course-widget input:is([type="checkbox"], [type="radio"])) { accent-color: #0b1b2f; appearance: auto; width: 1.15rem; height: 1.15rem; margin-top: .3rem; flex: none; }
+  .course-body :global(.course-widget fieldset) { min-width: 0; padding: .65rem; margin: .65rem 0 1rem; border: 1px solid #cbd4df; border-radius: 6px; }
+  .course-body :global(.course-widget legend) { font-weight: 700; }
+  .course-body :global(.course-actions) { display: flex; flex-wrap: wrap; gap: .65rem; }
+  .course-body :global(.course-widget button) { padding: .45rem .8rem; border: 1px solid #0b1b2f; border-radius: 6px; background: #0b1b2f; color: white; cursor: pointer; font-weight: 700; }
+  .course-body :global(.course-widget textarea) { width: 100%; }
+  .course-body :global([data-copy-status]:empty), .course-body :global([data-feedback]:empty) { display: none; }
+</style>
+
+<script>
+  const pressureForm = document.querySelector<HTMLFormElement>("[data-pressure]");
+  const pressure = pressureForm?.querySelector<HTMLInputElement>("input");
+  const pumpStatus = pressureForm?.querySelector<HTMLOutputElement>("output");
+  if (pressureForm && pressure && pumpStatus) {
+    pressureForm.addEventListener("submit", (event) => event.preventDefault());
+    pressure.addEventListener("input", () => {
+      const reading = pressure.valueAsNumber;
+      if (!pressure.validity.valid) {
+        pumpStatus.value = "請輸入有效壓力（bar）。";
+      } else if (reading <= 6.5) {
+        pumpStatus.value = "已達 Duty Pump 假設啟動門檻。";
+      } else if (reading <= 7.5) {
+        pumpStatus.value = "已達 Jockey Pump 假設啟動門檻。";
+      } else {
+        pumpStatus.value = "未達假設低壓啟動條件";
+      }
+    });
+  }
+
+  const checklist = document.querySelector<HTMLFormElement>("[data-checklist]");
+  if (checklist) {
+    const items = Array.from(checklist.querySelectorAll<HTMLInputElement>("input[type=checkbox]"));
+    const counter = checklist.querySelector<HTMLOutputElement>("[data-count]");
+    const result = checklist.querySelector("[data-result]");
+    const copyStatus = checklist.querySelector("[data-copy-status]");
+    const fallback = checklist.querySelector<HTMLTextAreaElement>("[data-copy-text]");
+    const updateChecklist = () => {
+      const count = items.filter((item) => item.checked).length;
+      if (counter) counter.value = `${count}/${items.length}`;
+      if (result) result.textContent = count === items.length
+        ? "所有準備事項已確認。"
+        : `尚有 ${items.length - count} 項準備事項待確認。`;
+      if (copyStatus) copyStatus.textContent = "";
+      if (fallback) fallback.hidden = true;
+    };
+    checklist.addEventListener("change", updateChecklist);
+    checklist.addEventListener("reset", () => requestAnimationFrame(updateChecklist));
+    checklist.querySelector("[data-copy]")?.addEventListener("click", async () => {
+      const lines = items.map((item) => `${item.checked ? "✓" : "○"} ${item.labels?.[0]?.querySelector("strong")?.textContent ?? ""}`);
+      const report = ["Fire Services｜10-Point Quick Check", counter?.value, ...lines, result?.textContent].join("\n");
+      try {
+        await navigator.clipboard.writeText(report);
+        if (copyStatus) copyStatus.textContent = "已複製檢查結果。";
+      } catch {
+        if (fallback) {
+          fallback.value = report;
+          fallback.hidden = false;
+          fallback.focus();
+          fallback.select();
+        }
+        if (copyStatus) copyStatus.textContent = "已顯示檢查結果，可手動複製。";
+      }
+    });
+  }
+
+  const quiz = document.querySelector<HTMLFormElement>("[data-quiz]");
+  if (quiz) {
+    const questions = Array.from(quiz.querySelectorAll<HTMLFieldSetElement>("fieldset"));
+    const score = quiz.querySelector<HTMLOutputElement>("output");
+    const updateQuiz = () => {
+      let correct = 0;
+      for (const question of questions) {
+        const answer = question.querySelector<HTMLInputElement>("input:checked");
+        const feedback = question.querySelector("[data-feedback]");
+        const matches = answer?.value === question.dataset.correct;
+        if (matches) correct += 1;
+        if (feedback) feedback.textContent = answer ? (matches ? "答啱。" : "再試一次。") : "";
+      }
+      if (score) score.value = `${correct}/${questions.length} 答對`;
+    };
+    quiz.addEventListener("change", updateQuiz);
+    quiz.addEventListener("reset", () => requestAnimationFrame(updateQuiz));
+  }
+</script>

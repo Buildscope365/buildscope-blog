@@ -127,6 +127,7 @@ const readers = defineCollection({
     skoolDiscussionUrl: optionalUrl,
     toolUrl: optionalUrl,
     toolTitle: z.string().optional(),
+    websiteCoursePath: z.string().regex(/^\/(?:[a-z0-9-]+\/)+$/).optional(),
   }),
 });
 

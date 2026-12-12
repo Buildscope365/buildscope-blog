@@ -43,6 +43,7 @@ slides:
     label: 一頁總結 F.S. 消防系統
     alt: 第9張，消防系統由設計、圖紙、施工、測試到驗收都要協調及記錄
 discussionQuestion: 你喺 F.S. 圖紙、現場協調或 T&C 最常遇到邊一個問題？
+websiteCoursePath: /read/fire-services-system/course/
 isProCourseAvailable: false
 skoolCourseUrl: ""
 skoolResourceUrl: ""

@@ -29,6 +29,7 @@ export interface ReaderItem {
   skoolDiscussionUrl: string | null;
   toolUrl: string | null;
   toolTitle: string | null;
+  websiteCoursePath: string | null;
 }
 
 export const VISUAL_CATEGORIES: Record<string, string> = {
@@ -77,6 +78,7 @@ export async function getReaders(): Promise<ReaderItem[]> {
       skoolDiscussionUrl: optionalUrl(data.skoolDiscussionUrl),
       toolUrl: optionalUrl(data.toolUrl),
       toolTitle: data.toolTitle?.trim() || null,
+      websiteCoursePath: data.websiteCoursePath ?? null,
     };
   });
 
