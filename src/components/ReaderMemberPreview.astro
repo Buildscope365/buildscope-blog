@@ -1,0 +1,154 @@
+---
+import CarouselViewer from "./CarouselViewer.astro";
+import type { ReaderItem } from "../data/readers";
+import type { readerMemberPreview } from "../data/reader-member-preview";
+
+interface Props {
+  reader: ReaderItem;
+  config: typeof readerMemberPreview;
+}
+
+const { reader, config } = Astro.props;
+const { publicPages, classroomSlidesVerified } = config;
+const total = reader.slides.length;
+const slides = publicPages.map((page) => ({ ...reader.slides[page - 1], width: 1229, height: 1536 }));
+---
+
+<section class="reader-preview"
+  data-reader-member-preview
+  data-article-slug={reader.slug}
+  data-article-title={reader.title}
+  data-content-category={reader.category}
+  data-total-slides={total}
+  aria-label="公開工程圖解">
+  <CarouselViewer slides={slides} title={reader.title} publicPreview={{ pages: publicPages, total, verified: classroomSlidesVerified }} />
+
+  <div class="navigator" data-preview-navigator>
+    <div class="navigator-heading">
+      <h2>圖解目錄</h2>
+      <button class="zoom" type="button" data-preview-zoom>放大原圖 ↗</button>
+    </div>
+    <nav aria-label="原圖頁碼">
+      <ol>
+        {reader.slides.map((_, index) => {
+          const page = index + 1;
+          const label = String(page).padStart(2, "0");
+          const previewIndex = publicPages.indexOf(page);
+          return <li>{previewIndex >= 0
+            ? <button type="button" data-preview-index={previewIndex} data-original-page={page} aria-current={previewIndex === 0 ? "true" : undefined} aria-label={`原圖第 ${label} 頁，公開預覽`}>{label}</button>
+            : <a href="#reader-learning-lab" data-locked-page={page} aria-label={`原圖第 ${label} 頁，鎖定。前往 BuildScope Learning Lab 課程介紹`}>
+                {label}
+                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="3.5" y="7" width="9" height="6.5" rx="1" />
+                  <path d="M5.5 7V5a2.5 2.5 0 1 1 5 0v2" />
+                </svg>
+              </a>}</li>;
+        })}
+      </ol>
+    </nav>
+    <p>{classroomSlidesVerified
+      ? "你現正閱讀2張公開工程圖解，其餘7張圖解可於 BuildScope Learning Lab 繼續閱讀。"
+      : "你現正閱讀2張公開工程圖解。可於 BuildScope Learning Lab 繼續學習 Practical Completion 專題。"}</p>
+  </div>
+
+  <dialog class="image-dialog" aria-label="放大工程圖解" data-preview-dialog>
+    <form method="dialog"><button type="submit" autofocus>關閉放大圖 ×</button></form>
+    <img alt="" width="1229" height="1536" />
+  </dialog>
+</section>
+
+<style>
+  .reader-preview { width: 100%; }
+  .navigator { width: min(100%, 46rem); margin: 14px auto 0; padding: 14px; border: 1px solid #d5dce3; border-radius: 12px; background: #fff; }
+  .navigator-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  h2 { margin: 0; font-size: .92rem; color: #10243b; }
+  .zoom { cursor: pointer; min-height: 36px; border: 0; background: transparent; color: #10243b; font: inherit; font-size: .8rem; font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
+  ol { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; list-style: none; margin: 8px 0 10px; padding: 0; }
+  li { min-width: 0; }
+  li :is(button, a) { display: flex; justify-content: center; align-items: center; gap: 4px; width: 100%; min-height: 44px; padding: 2px; border: 1px solid #d5dce3; border-radius: 6px; background: #edf1f5; color: #3e5064; font: 800 .8rem/1 ui-monospace, monospace; }
+  li button { cursor: pointer; border-color: #b7c8d9; background: #fff; color: #10243b; }
+  li button[aria-current] { color: #10243b; background: #ffcc00; border-color: #ffcc00; }
+  li a:hover, li button:hover:not([aria-current]) { background: #dfe8f3; }
+  .navigator p { margin: 0; color: #3e5064; font-size: .79rem; line-height: 1.6; }
+  .image-dialog { max-width: min(calc(100vw - 20px), 1260px); max-height: 95dvh; padding: 0; border: 0; border-radius: 10px; background: #10243b; color: #fff; }
+  .image-dialog::backdrop { background: rgb(5 16 28 / .82); }
+  .image-dialog form { position: sticky; top: 0; display: flex; justify-content: flex-end; background: #10243b; padding: 4px 8px; }
+  .image-dialog button { min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: #ffcc00; cursor: pointer; font: inherit; font-weight: 900; }
+  .image-dialog img { display: block; width: 100%; height: auto; }
+  @media (max-width: 480px) {
+    .navigator { padding: 10px; }
+    ol { gap: 3px; }
+    li a { flex-direction: column; gap: 2px; }
+  }
+</style>
+
+<script>
+  import { trackConversionEvent } from "../scripts/conversionTracking";
+
+  const preview = document.querySelector<HTMLElement>("[data-reader-member-preview]");
+  const carousel = preview?.querySelector<HTMLElement>("[data-carousel]");
+  const stage = carousel?.querySelector<HTMLElement>("[data-stage]");
+  const dialog = preview?.querySelector<HTMLDialogElement>("[data-preview-dialog]");
+  const zoomImage = dialog?.querySelector("img");
+
+  if (preview && carousel && stage && dialog && zoomImage) {
+    const routes = [...preview.querySelectorAll<HTMLButtonElement>("[data-preview-index]")];
+    const dots = [...carousel.querySelectorAll<HTMLButtonElement>("[data-dot]")];
+    const fields = {
+      article_slug: preview.dataset.articleSlug,
+      article_title: preview.dataset.articleTitle,
+      content_category: preview.dataset.contentCategory,
+      preview_count: routes.length,
+      total_slide_count: Number(preview.dataset.totalSlides),
+    };
+
+    const viewed = new Set<number>();
+    const trackView = () => {
+      if (viewed.size === routes.length || window.BuildScopeAnalytics?.getConsent() !== "granted") return;
+      const { top, bottom, height } = stage.getBoundingClientRect();
+      const visibleHeight = Math.min(bottom, window.innerHeight) - Math.max(top, 0);
+      if (height <= 0 || visibleHeight < height * 0.2) return;
+      const activeSlide = routes[Number(carousel.dataset.activeIndex)];
+      const page = Number(activeSlide.dataset.originalPage);
+      if (viewed.has(page)) return;
+      viewed.add(page);
+      trackConversionEvent("visual_preview_view", { ...fields, slide_number: page });
+      if (viewed.size === routes.length) trackConversionEvent("visual_preview_complete", fields);
+    };
+
+    new IntersectionObserver(trackView, { threshold: 0.2 }).observe(stage);
+    window.addEventListener("scroll", trackView, { passive: true });
+    window.addEventListener("buildscope:analytics-consent-changed", trackView);
+
+    routes.forEach((button, index) => {
+      button.addEventListener("click", () => {
+        dots[index].click();
+        carousel.focus({ preventScroll: true });
+        carousel.scrollIntoView({ block: "start" });
+      });
+    });
+    carousel.addEventListener("reader:slidechange", () => {
+      routes.forEach((button, index) => {
+        if (index === Number(carousel.dataset.activeIndex)) button.setAttribute("aria-current", "true");
+        else button.removeAttribute("aria-current");
+      });
+      trackView();
+    });
+
+    preview.querySelectorAll<HTMLAnchorElement>("[data-locked-page]").forEach((link) => {
+      link.addEventListener("click", () => {
+        trackConversionEvent("locked_slide_click", {
+          ...fields, slide_number: Number(link.dataset.lockedPage), cta_position: "locked_navigation",
+        });
+      });
+    });
+
+    preview.querySelector("[data-preview-zoom]")?.addEventListener("click", () => {
+      const current = carousel.querySelector<HTMLImageElement>('[data-slide][aria-hidden="false"] img');
+      if (!current) return;
+      zoomImage.src = current.currentSrc || current.src;
+      zoomImage.alt = current.alt;
+      dialog.showModal();
+    });
+  }
+</script>

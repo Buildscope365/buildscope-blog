@@ -5,19 +5,20 @@ interface Props {
   slides: (ReaderSlide & { width?: number; height?: number })[];
   title: string;
   newsPreview?: boolean;
+  publicPreview?: { pages: readonly number[]; total: number; verified: boolean };
 }
-const { slides, title, newsPreview } = Astro.props;
+const { slides, title, newsPreview, publicPreview } = Astro.props;
 ---
 
-<section class:list={["carousel-shell", { "news-preview": newsPreview }]} data-carousel data-active-index="0" data-is-complete="false" aria-label={`${title}，${slides.length} 張圖解`} aria-roledescription="carousel" tabindex="0">
+<section class:list={["carousel-shell", { "news-preview": newsPreview, "member-preview": publicPreview }]} data-carousel data-active-index="0" data-is-complete="false" aria-label={`${title}，${slides.length} 張圖解`} aria-roledescription="carousel" tabindex="0">
   <div class="carousel-topline">
-    {!newsPreview && <p>Visual explainer</p>}
-    <p class="carousel-counter" aria-live="polite"><span data-current>01</span><span aria-hidden="true"> / </span><span class="visually-hidden">，共</span><span>{String(slides.length).padStart(2, "0")}</span></p>
+    {publicPreview ? <p>{slides.length}張公開預覽 · {publicPreview.total - slides.length}張{publicPreview.verified ? "會員專屬" : "保留"}圖解</p> : !newsPreview && <p>Visual explainer</p>}
+    <p class="carousel-counter" aria-live="polite">{publicPreview && <span>公開預覽 </span>}<span data-current>{publicPreview ? "1" : "01"}</span><span aria-hidden="true">{publicPreview ? "/" : " / "}</span><span class="visually-hidden">，共</span><span>{publicPreview ? slides.length : String(slides.length).padStart(2, "0")}</span></p>
   </div>
   <div class="carousel-stage" data-stage>
     {slides.map((slide, index) => (
       <figure class:list={["carousel-slide", index !== 0 && "is-hidden"]} data-slide aria-hidden={index !== 0 ? "true" : "false"}>
-        <img src={slide.src} alt={`${String(index + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")} — ${slide.alt}`} width={slide.width ?? 1080} height={slide.height ?? 1350} loading={index === 0 ? "eager" : "lazy"} fetchpriority={index === 0 ? "high" : "auto"} draggable="false" />
+        <img src={slide.src} alt={publicPreview ? slide.alt : `${String(index + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")} — ${slide.alt}`} width={slide.width ?? 1080} height={slide.height ?? 1350} loading={index === 0 ? "eager" : "lazy"} fetchpriority={index === 0 ? "high" : "auto"} draggable="false" />
         <figcaption class="visually-hidden">{slide.label}</figcaption>
       </figure>
     ))}
@@ -26,7 +27,7 @@ const { slides, title, newsPreview } = Astro.props;
   </div>
   <div class="carousel-controls">
     <div class="carousel-dots" aria-label="選擇 Carousel 頁面">
-      {slides.map((slide, index) => <button class:list={["carousel-dot", index === 0 && "is-active"]} type="button" data-dot data-index={index} aria-label={`前往第 ${index + 1} 張：${slide.label}`} aria-current={index === 0 ? "true" : undefined}></button>)}
+      {slides.map((slide, index) => <button class:list={["carousel-dot", index === 0 && "is-active"]} type="button" data-dot data-index={index} aria-label={`前往第 ${publicPreview?.pages[index] ?? index + 1} 張：${slide.label}`} aria-current={index === 0 ? "true" : undefined}></button>)}
     </div>
     <p class="swipe-hint"><span aria-hidden="true">←</span> {newsPreview ? "左右滑動切換" : "手機左右 Swipe"} <span aria-hidden="true">→</span></p>
   </div>
@@ -51,6 +52,13 @@ const { slides, title, newsPreview } = Astro.props;
   .carousel-dot { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: #d1d5db; cursor: pointer; transition: .2s ease; }
   .carousel-dot.is-active { width: 26px; border-radius: 999px; background: var(--orange); }
   .swipe-hint { margin: 0; color: var(--muted); font-size: .78rem; font-weight: 700; }
+  .member-preview .carousel-topline { flex-wrap: wrap; gap: .3rem .6rem; letter-spacing: 0; }
+  .member-preview .carousel-counter { font-size: .78rem; }
+  .member-preview:focus-visible { outline: 2px solid #10243b; outline-offset: 4px; }
+  .member-preview .carousel-controls { padding-top: 6px; gap: 0; }
+  .member-preview .carousel-dot { display: grid; place-items: center; width: 44px; height: 44px; background: none; }
+  .member-preview .carousel-dot::before { content: ""; width: 10px; height: 10px; border-radius: 999px; background: #64748b; }
+  .member-preview .carousel-dot.is-active::before { width: 24px; background: #10243b; }
   .news-preview { width: min(100%, 34rem); }
   .news-preview:focus-visible { outline: 2px solid #10243b; outline-offset: 4px; }
   .news-preview .carousel-topline { justify-content: flex-end; }
@@ -77,7 +85,7 @@ const { slides, title, newsPreview } = Astro.props;
       activeIndex = Math.max(0, Math.min(requestedIndex, slides.length - 1));
       slides.forEach((slide, index) => { const active = index === activeIndex; slide.classList.toggle("is-hidden", !active); slide.setAttribute("aria-hidden", String(!active)); });
       dots.forEach((dot, index) => { const active = index === activeIndex; dot.classList.toggle("is-active", active); active ? dot.setAttribute("aria-current", "true") : dot.removeAttribute("aria-current"); });
-      if (current) current.textContent = String(activeIndex + 1).padStart(2, "0");
+      if (current) current.textContent = String(activeIndex + 1).padStart(carousel.classList.contains("member-preview") ? 1 : 2, "0");
       if (previous) previous.disabled = activeIndex === 0;
       if (next) next.disabled = activeIndex === slides.length - 1;
       carousel.dataset.activeIndex = String(activeIndex);

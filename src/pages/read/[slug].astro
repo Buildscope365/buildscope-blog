@@ -2,6 +2,9 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CarouselViewer from "../../components/CarouselViewer.astro";
 import SkoolConversionCTA from "../../components/SkoolConversionCTA.astro";
+import ReaderMemberPreview from "../../components/ReaderMemberPreview.astro";
+import ReaderMemberPreviewCTA from "../../components/ReaderMemberPreviewCTA.astro";
+import { readerMemberPreview } from "../../data/reader-member-preview";
 import { getReaders } from "../../data/readers";
 
 export async function getStaticPaths() {
@@ -13,6 +16,7 @@ export async function getStaticPaths() {
 }
 
 const { reader } = Astro.props;
+const memberPreview = reader.slug === readerMemberPreview.slug ? readerMemberPreview : undefined;
 ---
 
 <BaseLayout
@@ -35,9 +39,9 @@ const { reader } = Astro.props;
       <p class="introduction">{reader.introduction}</p>
     </header>
 
-    <section class="reader-viewer" aria-label={`${reader.slides.length} 張 Carousel 圖解`}>
+    {memberPreview ? <ReaderMemberPreview reader={reader} config={memberPreview} /> : <section class="reader-viewer" aria-label={`${reader.slides.length} 張 Carousel 圖解`}>
       <CarouselViewer slides={reader.slides} title={reader.title} />
-    </section>
+    </section>}
 
     <section class="reader-note" aria-labelledby="reader-note-title">
       <p id="reader-note-title">讀圖重點</p>
@@ -59,7 +63,7 @@ const { reader } = Astro.props;
       </aside>
     )}
 
-    <SkoolConversionCTA
+    {memberPreview && reader.skoolCourseUrl ? <ReaderMemberPreviewCTA url={reader.skoolCourseUrl} slidesVerified={memberPreview.classroomSlidesVerified} /> : <SkoolConversionCTA
       contentId={reader.slug}
       contentTitle={reader.title}
       contentCategory={reader.category}
@@ -78,7 +82,7 @@ const { reader } = Astro.props;
       discussionQuestion={reader.discussionQuestion}
       discussionUrl={reader.skoolDiscussionUrl}
       isProCourseAvailable={reader.isProCourseAvailable}
-    />
+    />}
 
     <footer class="reader-footer">
       <nav aria-label="Reader 快捷連結">
@@ -87,7 +91,7 @@ const { reader } = Astro.props;
         <a href="https://buildscope-dictionary.com/">工程字典 <span aria-hidden="true">↗</span></a>
         <a href="https://www.skool.com/buildscope-learning-lab-1916" target="_blank" rel="noopener noreferrer">Community <span aria-hidden="true">↗</span></a>
       </nav>
-      <p><strong>Skool = Home</strong><span aria-hidden="true"> · </span>Visual Reader = Reading Room</p>
+      <p><strong>{memberPreview ? "BuildScope Learning Lab" : "Skool = Home"}</strong><span aria-hidden="true"> · </span>Visual Reader = Reading Room</p>
     </footer>
   </article>
 </BaseLayout>
