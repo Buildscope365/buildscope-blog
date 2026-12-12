@@ -22,7 +22,10 @@ export const GET: APIRoute = async () => {
     ...(news.length ? [{ path: "/news/" }] : []),
     ...news.map(({ id, data }) => ({ path: newsPath(id), date: new Date(data.release.updatedAt ?? data.release.publishedAt) })),
     ...posts.map((post) => ({ path: `/blog/${post.id}/`, date: post.data.updatedDate ?? post.data.date })),
-    ...readers.map((reader) => ({ path: `/read/${reader.slug}/` })),
+    ...readers.flatMap((reader) => [
+      { path: `/read/${reader.slug}/` },
+      ...(reader.websiteCoursePath ? [{ path: reader.websiteCoursePath }] : []),
+    ]),
     ...comics.map((comic) => ({ path: `/comics/${comic.id}/`, date: comic.data.publishedDate })),
     ...["/en/", "/en/pocket-library/", "/en/ebooks/", "/en/insights/", "/en/resources/", "/en/about/"].map((path) => ({ path })),
     ...englishProducts.map((product) => ({ path: `/en/${product.data.kind === "ebook" ? "ebooks" : "pocket-library"}/${product.data.slug}/`, date: product.data.publicationDate })),

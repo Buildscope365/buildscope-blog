@@ -45,6 +45,13 @@ const { reader } = Astro.props;
       {reader.sourceUrl && <p class="reader-source">資料來源：<a href={reader.sourceUrl} target="_blank" rel="noopener noreferrer">{reader.sourceTitle ?? "查看原始資料"} ↗</a></p>}
     </section>
 
+    {reader.websiteCoursePath && (
+      <aside class="reader-tool" aria-label="相關完整課程">
+        <span>BuildScope 100</span>
+        <a href={reader.websiteCoursePath}>閱讀六堂完整課程 →</a>
+      </aside>
+    )}
+
     {reader.toolUrl && (
       <aside class="reader-tool" aria-label="相關實用工具">
         <span>相關實用工具</span>
