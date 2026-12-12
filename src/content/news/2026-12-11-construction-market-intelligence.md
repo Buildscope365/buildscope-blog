@@ -19,6 +19,7 @@ release:
   originalTitle: 二零二六年第三季建造工程完成量統計數字
   historical: false
   publishedAt: '2026-12-12T20:54:32+08:00'
+  updatedAt: '2026-12-12T21:21:00+08:00'
   cover:
     alt: 01/09 香港建造工程實質跌3.8%，運輸工程地盤名義總值升20.4%。AI概念示意圖，非實際項目照片或設計。
     type: AI
@@ -50,13 +51,18 @@ release:
       answer: 不一定。盈利取決於收入、成本、合約風險和執行表現；工程量與盈利、現金流不相等。
       sourceUrl: https://www.info.gov.hk/gia/general/202612/10/P2026121000399.htm
       sourceLabel: 政府統計處｜建造工程完成量及統計口徑
-  knowledgeCheckCtaTitle: 睇新聞，更要識應用。
+  knowledgeCheckCtaTitle: 香港建造工程市場分析｜2026.12.11
   todaysAction: 試用5分鐘了解自己公司的業務組合及手頭合約。
+  learningFocus:
+    - 建造工程名義總值與實質變動
+    - 運輸工程市場佔比與 Market Exposure
+    - 盈利敏感度及可轉移專業能力
   classroom:
     status: Published
+    ninePagePdfPublished: true
     url: https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=a814e061810e4b01be1993577ecddb32
-    verifiedAt: '2026-12-12T20:36:00+08:00'
-    title: 香港建造工程市場分析｜BuildScope Learning Lab 會員課堂
+    verifiedAt: '2026-12-12T21:21:00+08:00'
+    title: Premium 會員課堂｜由名義與實質數據出發，深入學習市場佔比、Market Exposure、盈利敏感度及可轉移專業能力，配合練習及完整教材。
     contents:
       - 名義與實質數據、市場佔比、Market Exposure、盈利敏感度及可轉移專業能力
   seoTitle: 香港建造工程實質跌3.8%｜運輸工程名義升20.4%｜BuildScope
