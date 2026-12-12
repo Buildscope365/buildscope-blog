@@ -120,7 +120,11 @@ try {
     await page.waitForFunction(() => document.querySelector("[data-carousel]").dataset.activeIndex === "1");
     assert.equal(await carousel.locator("[data-current]").textContent(), "2");
     assert.match(await picture.getAttribute("src"), /\/07\.webp$/);
-    assert.equal(await picture.evaluate(async (img) => { await img.decode(); return `${img.naturalWidth}×${img.naturalHeight}`; }), "1229×1536");
+    await page.waitForFunction(() => {
+      const image = document.querySelector('[data-slide][aria-hidden="false"] img');
+      return image?.complete && image.naturalWidth > 0;
+    });
+    assert.equal(await picture.evaluate((img) => `${img.naturalWidth}×${img.naturalHeight}`), "1229×1536");
     assert.equal(await nav.locator('[data-original-page="7"]').getAttribute("aria-current"), "true");
     await screenshot(carousel, `carousel-${name}.png`);
     await nav.evaluate((element) => element.scrollIntoView({ block: "center" }));
