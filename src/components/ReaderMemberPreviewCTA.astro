@@ -23,7 +23,7 @@ const { url, slidesVerified, placement = "card" } = Astro.props;
   <a class="action" href={url} target="_blank" rel="noopener noreferrer" data-reader-preview-cta="card">
     {slidesVerified ? "解鎖完整9張工程圖解" : "前往 Practical Completion 課程"} <span aria-hidden="true">→</span>
   </a>
-</aside> : <aside class="directory-cta" data-reader-preview-directory-cta aria-label="繼續學習">
+</aside> : <aside class="floating-cta" data-reader-preview-floating-cta inert aria-label="繼續學習">
   <div>
     <p>{slidesVerified ? "完整9張工程圖解" : "Practical Completion"}</p>
     <p>{slidesVerified ? "尚有7張會員專屬圖解" : "BuildScope Learning Lab"}</p>
@@ -42,21 +42,36 @@ const { url, slidesVerified, placement = "card" } = Astro.props;
   .learning-lab .tagline { margin-bottom: 1rem; }
   .action { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: .55rem .85rem; border-radius: 8px; background: #ffcc00; color: #10243b; font-weight: 900; text-align: center; }
   .action:hover, .action:focus-visible { background: #ffe17a; }
-  .directory-cta { display: none; }
+  .floating-cta { display: none; }
   @media (max-width: 767px) {
     .learning-lab .action { width: 100%; }
-    .directory-cta { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: min(100%, 46rem); margin: 12px auto 0; padding: 8px 10px; border: 1px solid #43576b; border-radius: 12px; background: #10243b; color: white; }
-    .directory-cta p { margin: 0; color: #fff; font-size: .72rem; }
-    .directory-cta p:first-child { color: #ffcc00; font-size: .8rem; font-weight: 900; }
-    .directory-cta .action { white-space: nowrap; font-size: .8rem; }
-    .directory-cta[data-reveal-pending]:not(:focus-within) { opacity: 0; pointer-events: none; }
+    .floating-cta {
+      position: fixed;
+      z-index: 20;
+      inset: auto .875rem calc(3.75rem + env(safe-area-inset-bottom)) .875rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid #43576b;
+      border-radius: 12px;
+      background: #10243b;
+      color: white;
+      box-shadow: 0 6px 24px #10243b44;
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 240ms ease, transform 240ms ease, visibility 0s linear 240ms;
+    }
+    .floating-cta[data-visible] { visibility: visible; opacity: 1; transform: translateY(0); transition-delay: 0s; }
+    :global(body:has([data-analytics-consent]:not([hidden]))) .floating-cta { display: none; }
+    .floating-cta p { margin: 0; color: #fff; font-size: .72rem; }
+    .floating-cta p:first-child { color: #ffcc00; font-size: .8rem; font-weight: 900; }
+    .floating-cta .action { white-space: nowrap; font-size: .8rem; }
   }
-  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-    .directory-cta[data-scroll-revealed] { animation: directory-cta-enter 680ms ease-out; }
-  }
-  @keyframes directory-cta-enter {
-    from { opacity: 0; transform: translateY(28px); }
-    to { opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) {
+    .floating-cta { transition: none; }
   }
 </style>
 
@@ -64,29 +79,39 @@ const { url, slidesVerified, placement = "card" } = Astro.props;
   import { trackConversionEvent } from "../scripts/conversionTracking";
 
   const preview = document.querySelector<HTMLElement>("[data-reader-member-preview]");
-  const directoryCTA = preview?.querySelector<HTMLElement>("[data-reader-preview-directory-cta]");
-  if (directoryCTA) {
-    directoryCTA.setAttribute("data-reveal-pending", "");
+  const floatingCTA = preview?.querySelector<HTMLElement>("[data-reader-preview-floating-cta]");
+  const directory = preview?.querySelector("[data-preview-navigator]");
+  const stage = preview?.querySelector("[data-stage]");
+  const mainLink = document.querySelector("#reader-learning-lab a[data-reader-preview-cta='card']");
+  const article = preview?.closest("article");
 
-    let revealTimer: number | undefined;
-    const queueReveal = () => {
-      window.clearTimeout(revealTimer);
-      if (window.scrollY <= 0) return;
-      const { top, bottom, height } = directoryCTA.getBoundingClientRect();
-      if (height === 0 || top < 0 || bottom > window.innerHeight - 28) return;
+  if (floatingCTA && directory && stage && mainLink && article) {
+    const mobile = window.matchMedia("(max-width: 767px)");
+    let frame = 0;
 
-      // Start after scrolling settles so the card enters while the reader can see it.
-      revealTimer = window.setTimeout(() => {
-        directoryCTA.removeAttribute("data-reveal-pending");
-        directoryCTA.setAttribute("data-scroll-revealed", "");
-        window.removeEventListener("scroll", queueReveal);
-        window.removeEventListener("resize", queueReveal);
-      }, 120);
+    const updateVisibility = () => {
+      frame = 0;
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      const viewportTop = window.visualViewport?.offsetTop ?? 0;
+      const show = mobile.matches
+        && stage.getBoundingClientRect().bottom <= viewportTop
+        && directory.getBoundingClientRect().bottom <= viewportTop + viewportHeight / 2
+        && mainLink.getBoundingClientRect().top >= viewportTop + viewportHeight;
+
+      floatingCTA.toggleAttribute("data-visible", show);
+      floatingCTA.inert = !show;
     };
 
-    window.addEventListener("scroll", queueReveal, { passive: true });
-    window.addEventListener("resize", queueReveal);
-    queueReveal();
+    const scheduleUpdate = () => {
+      if (!frame) frame = requestAnimationFrame(updateVisibility);
+    };
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("pageshow", scheduleUpdate);
+    window.visualViewport?.addEventListener("resize", scheduleUpdate);
+    if ("ResizeObserver" in window) new ResizeObserver(scheduleUpdate).observe(article);
+    updateVisibility();
   }
 
   if (preview) {
