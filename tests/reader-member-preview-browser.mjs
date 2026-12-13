@@ -95,10 +95,17 @@ try {
       assert.ok(justBelow && justBelow.y > height, "the reader has not reached the CTA");
       assert.equal(await directoryCTA.evaluate((element) => getComputedStyle(element).opacity), "0");
 
+      await directoryCTA.evaluate((element) => {
+        element.addEventListener("animationstart", () => { element.dataset.testAnimationStarted = "true"; }, { once: true });
+      });
       await nav.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
       await page.locator("[data-reader-preview-directory-cta][data-scroll-revealed]").waitFor({ state: "attached" });
       const animation = await directoryCTA.evaluate((element) => getComputedStyle(element).animationName);
       assert.equal(animation === "none", reducedMotion);
+      if (!reducedMotion) {
+        await page.locator("[data-reader-preview-directory-cta][data-test-animation-started]").waitFor({ state: "attached" });
+        assert.equal(await directoryCTA.evaluate((element) => getComputedStyle(element).animationDuration), "0.68s");
+      }
       await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-reader-preview-directory-cta]")).opacity === "1");
       const navBox = await nav.boundingBox();
       const ctaBox = await directoryCTA.boundingBox();
