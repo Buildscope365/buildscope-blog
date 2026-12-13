@@ -2,6 +2,7 @@ export interface ReaderMemberPreviewConfig {
   slug: string;
   publicPages: readonly number[];
   originalPages?: readonly number[];
+  directoryPageCount?: number;
   classroomSlidesVerified: boolean;
   courseName: string;
   courseSummary: string;
@@ -21,6 +22,7 @@ const fireServicesPreview: ReaderMemberPreviewConfig = {
   slug: "fire-services",
   publicPages: [1, 2],
   originalPages: [1, 7],
+  directoryPageCount: 9,
   classroomSlidesVerified: false,
   courseName: "Fire Services",
   floatingActionLabel: "完整9頁PDF圖解",
