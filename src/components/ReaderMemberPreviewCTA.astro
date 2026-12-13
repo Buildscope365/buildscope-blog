@@ -2,11 +2,12 @@
 interface Props {
   url: string;
   slidesVerified: boolean;
+  placement?: "card" | "directory";
 }
-const { url, slidesVerified } = Astro.props;
+const { url, slidesVerified, placement = "card" } = Astro.props;
 ---
 
-<aside id="reader-learning-lab" class="learning-lab" aria-labelledby="reader-learning-heading" tabindex="-1">
+{placement === "card" ? <aside id="reader-learning-lab" class="learning-lab" aria-labelledby="reader-learning-heading" tabindex="-1">
   <p class="brand">BuildScope Learning Lab</p>
   <h2 id="reader-learning-heading">由睇明白，到真正識應用。</h2>
   <p>你現正閱讀2張公開工程圖解。</p>
@@ -22,15 +23,13 @@ const { url, slidesVerified } = Astro.props;
   <a class="action" href={url} target="_blank" rel="noopener noreferrer" data-reader-preview-cta="card">
     {slidesVerified ? "解鎖完整9張工程圖解" : "前往 Practical Completion 課程"} <span aria-hidden="true">→</span>
   </a>
-</aside>
-
-<aside class="floating" data-reader-preview-floating hidden aria-label="繼續學習">
+</aside> : <aside class="directory-cta" data-reader-preview-directory-cta aria-label="繼續學習">
   <div>
     <p>{slidesVerified ? "完整9張工程圖解" : "Practical Completion"}</p>
     <p>{slidesVerified ? "尚有7張會員專屬圖解" : "BuildScope Learning Lab"}</p>
   </div>
-  <a class="action" href={url} target="_blank" rel="noopener noreferrer" data-reader-preview-cta="floating">繼續閱讀 <span aria-hidden="true">→</span></a>
-</aside>
+  <a class="action" href={url} target="_blank" rel="noopener noreferrer" data-reader-preview-cta="directory">繼續閱讀 <span aria-hidden="true">→</span></a>
+</aside>}
 
 <style>
   .learning-lab { width: min(100%, 46rem); margin: 24px auto 0; padding: clamp(20px, 4vw, 36px); border-radius: 16px; background: #10243b; color: #fff; scroll-margin-top: 16px; }
@@ -43,13 +42,13 @@ const { url, slidesVerified } = Astro.props;
   .learning-lab .tagline { margin-bottom: 1rem; }
   .action { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: .55rem .85rem; border-radius: 8px; background: #ffcc00; color: #10243b; font-weight: 900; text-align: center; }
   .action:hover, .action:focus-visible { background: #ffe17a; }
-  .floating { display: none; }
+  .directory-cta { display: none; }
   @media (max-width: 767px) {
     .learning-lab .action { width: 100%; }
-    .floating:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: fixed; inset-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 20; padding: 8px 10px; border: 1px solid #43576b; border-radius: 12px; background: #10243b; color: white; box-shadow: 0 4px 20px rgb(5 16 28 / .24); }
-    .floating p { margin: 0; color: #fff; font-size: .72rem; }
-    .floating p:first-child { color: #ffcc00; font-size: .8rem; font-weight: 900; }
-    .floating .action { white-space: nowrap; font-size: .8rem; }
+    .directory-cta { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: min(100%, 46rem); margin: 12px auto 0; padding: 8px 10px; border: 1px solid #43576b; border-radius: 12px; background: #10243b; color: white; }
+    .directory-cta p { margin: 0; color: #fff; font-size: .72rem; }
+    .directory-cta p:first-child { color: #ffcc00; font-size: .8rem; font-weight: 900; }
+    .directory-cta .action { white-space: nowrap; font-size: .8rem; }
   }
 </style>
 
@@ -57,32 +56,12 @@ const { url, slidesVerified } = Astro.props;
   import { trackConversionEvent } from "../scripts/conversionTracking";
 
   const preview = document.querySelector<HTMLElement>("[data-reader-member-preview]");
-  const navigator = preview?.querySelector("[data-preview-navigator]");
-  const card = document.getElementById("reader-learning-lab");
-  const floating = document.querySelector<HTMLElement>("[data-reader-preview-floating]");
-  const consent = document.querySelector<HTMLElement>("[data-analytics-consent]");
-
-  if (preview && card && floating && navigator) {
-    const mobile = window.matchMedia("(max-width: 767px)");
-    const updateFloating = () => {
-      floating.hidden = !mobile.matches || window.scrollY < 96 ||
-        card.getBoundingClientRect().top <= window.innerHeight ||
-        navigator.getBoundingClientRect().top < window.innerHeight ||
-        Boolean(consent && !consent.hidden);
-    };
-
-    window.addEventListener("scroll", updateFloating, { passive: true });
-    window.addEventListener("resize", updateFloating);
-    const resizeObserver = new ResizeObserver(updateFloating);
-    resizeObserver.observe(preview);
-    resizeObserver.observe(card);
-    if (consent) new MutationObserver(updateFloating).observe(consent, { attributes: true, attributeFilter: ["hidden"] });
-    updateFloating();
-
+  if (preview) {
     for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-reader-preview-cta]")) {
       link.addEventListener("click", () => {
         const position = link.dataset.readerPreviewCta;
-        trackConversionEvent(position === "floating" ? "floating_cta_click" : "learning_lab_cta_click", {
+        // Keep the event name used by the existing GA4 reporting.
+        trackConversionEvent(position === "directory" ? "floating_cta_click" : "learning_lab_cta_click", {
           article_slug: preview.dataset.articleSlug,
           article_title: preview.dataset.articleTitle,
           content_category: preview.dataset.contentCategory,

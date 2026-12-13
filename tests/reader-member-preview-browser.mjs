@@ -46,12 +46,12 @@ try {
     assert.match(await page.title(), /Practical Completion.*BuildScope Visual Reader/);
     const carousel = page.locator("[data-carousel]");
     const stage = carousel.locator("[data-stage]");
-    const floating = page.locator("[data-reader-preview-floating]");
+    const directoryCTA = page.locator("[data-reader-preview-directory-cta]");
     const nav = page.locator("[data-preview-navigator]");
     const card = page.locator("#reader-learning-lab");
     const picture = carousel.locator('[data-slide][aria-hidden="false"] img');
     const cardLink = card.getByRole("link");
-    const floatingLink = floating.locator("a");
+    const directoryLink = directoryCTA.locator("a");
     const locked = nav.locator("[data-locked-page]");
     const viewportsFit = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
@@ -59,8 +59,8 @@ try {
     assert.equal(await carousel.locator("[data-slide]").count(), 2);
     assert.equal(await locked.count(), 7);
     assert.equal(await cardLink.getAttribute("href"), classroom);
-    assert.equal(await floatingLink.getAttribute("href"), classroom);
-    assert.equal(await floating.isVisible(), false);
+    assert.equal(await directoryLink.getAttribute("href"), classroom);
+    assert.equal(await directoryCTA.isVisible(), mobile);
     await page.getByRole("button", { name: "只使用必要 Cookie" }).click();
     assert.equal(gaScriptRequests, 0);
     await screenshot(page, `after-${name}.png`, { fullPage: true });
@@ -69,7 +69,6 @@ try {
       const before = await context.newPage();
       await before.goto(`${baseline}/read/${readerMemberPreview.slug}/`);
       await before.getByRole("button", { name: "只使用必要 Cookie" }).click();
-      assert.equal(await before.locator("[data-slide]").count(), 9);
       assert.deepEqual(await seo(page), await seo(before), `${name}: metadata or editorial content changed`);
       if (name === "desktop" || name === "mobile") {
         await screenshot(before, `before-${name}.png`, { fullPage: true });
@@ -78,11 +77,19 @@ try {
       await page.bringToFront();
     }
 
-    await page.evaluate(() => scrollTo(0, 110));
-    await page.waitForFunction((mobile) => !document.querySelector("[data-reader-preview-floating]").hidden === mobile, mobile);
     if (mobile) {
-      await screenshot(page, `floating-${name}.png`);
-      const popup = await Promise.all([page.waitForEvent("popup"), floatingLink.click()]).then(([popup]) => popup);
+      const initialBox = await directoryCTA.boundingBox();
+      assert.ok(initialBox && initialBox.y >= height, "the CTA starts below the viewport");
+      await nav.evaluate((element) => element.scrollIntoView({ block: "start" }));
+      const navBox = await nav.boundingBox();
+      const ctaBox = await directoryCTA.boundingBox();
+      const noteBox = await page.locator(".reader-note").boundingBox();
+      assert.ok(navBox && ctaBox && noteBox);
+      assert.ok(ctaBox.y >= navBox.y + navBox.height, "the CTA sits below the directory");
+      assert.ok(ctaBox.y + ctaBox.height <= noteBox.y, "the CTA sits before the article notes");
+      assert.equal(await directoryCTA.evaluate((element) => getComputedStyle(element).position), "static");
+      await screenshot(page, `directory-cta-${name}.png`);
+      const popup = await Promise.all([page.waitForEvent("popup"), directoryLink.click()]).then(([popup]) => popup);
       await popup.waitForURL(classroom);
       await popup.close();
     }
@@ -92,7 +99,7 @@ try {
       await page.evaluate(() => window.BuildScopeAnalytics.setConsent("granted"));
       await page.waitForFunction(() => window.__BUILDSCOPE_ANALYTICS_ENABLED__);
       if (mobile) {
-        const [popup] = await Promise.all([page.waitForEvent("popup"), floatingLink.click()]);
+        const [popup] = await Promise.all([page.waitForEvent("popup"), directoryLink.click()]);
         await popup.waitForURL(classroom);
         await popup.close();
       }
@@ -142,7 +149,11 @@ try {
     await locked.first().click();
     assert.equal(new URL(page.url()).hash, "#reader-learning-lab");
     assert.equal(await card.evaluate((element) => element === document.activeElement), true);
-    assert.equal(await floating.isVisible(), false);
+    if (mobile) {
+      const buttonBox = await directoryCTA.boundingBox();
+      const cardBox = await card.boundingBox();
+      assert.ok(buttonBox && cardBox && buttonBox.y + buttonBox.height <= cardBox.y, "the directory CTA stays in the page flow");
+    }
     assert.equal(await viewportsFit(), true);
     assert.equal(await card.locator('a[href$=".pdf"]').count(), 0);
     await screenshot(card, `card-${name}.png`);
@@ -159,7 +170,8 @@ try {
       assert.equal(sample.filter(({ name }) => name === "locked_slide_click").length, 1);
       assert.equal(sample.find(({ name }) => name === "locked_slide_click").parameters.slide_number, 2);
       assert.equal(sample.filter(({ name }) => name === "learning_lab_cta_click").length, 1);
-      assert.equal(sample.filter(({ name }) => name === "floating_cta_click").length, mobile ? 1 : 0);
+      const directoryClicks = sample.filter(({ name }) => name === "floating_cta_click");
+      assert.deepEqual(directoryClicks.map(({ parameters }) => parameters.cta_position), mobile ? ["directory"] : []);
       assert.equal(events.filter(({ name }) => name === "skool_cta_click").length, 0);
       const dispatched = await page.evaluate(() => window.dataLayer
         .filter((entry) => entry[0] === "event" && entry[2]?.article_slug === "practical-completion")

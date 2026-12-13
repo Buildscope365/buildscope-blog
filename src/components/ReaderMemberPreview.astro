@@ -1,5 +1,6 @@
 ---
 import CarouselViewer from "./CarouselViewer.astro";
+import ReaderMemberPreviewCTA from "./ReaderMemberPreviewCTA.astro";
 import type { ReaderItem } from "../data/readers";
 import type { readerMemberPreview } from "../data/reader-member-preview";
 
@@ -50,6 +51,8 @@ const slides = publicPages.map((page) => ({ ...reader.slides[page - 1], width: 1
       ? "你現正閱讀2張公開工程圖解，其餘7張圖解可於 BuildScope Learning Lab 繼續閱讀。"
       : "你現正閱讀2張公開工程圖解。可於 BuildScope Learning Lab 繼續學習 Practical Completion 專題。"}</p>
   </div>
+
+  {reader.skoolCourseUrl && <ReaderMemberPreviewCTA url={reader.skoolCourseUrl} slidesVerified={classroomSlidesVerified} placement="directory" />}
 
   <dialog class="image-dialog" aria-label="放大工程圖解" data-preview-dialog>
     <form method="dialog"><button type="submit" autofocus>關閉放大圖 ×</button></form>
