@@ -10,7 +10,7 @@ const shots = process.env.SCREENSHOT_DIR;
 const url = `${origin}/read/${readerMemberPreview.slug}/`;
 const assetPath = "/images/readers/practical-completion/";
 const classroom = "https://www.skool.com/buildscope-learning-lab-1916/classroom/4ece8fab?md=8652de48f09b4411baae06bfa23c9d0f";
-const sizes = [["desktop", 1440, 900], ["mobile", 390, 844], ["mobile-small", 360, 800], ["tablet", 768, 1024]];
+const sizes = [["desktop", 1440, 900], ["mobile", 390, 844], ["mobile-small", 360, 800], ["mobile-tall", 412, 915], ["mobile-wide", 430, 932], ["tablet", 768, 1024]];
 const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE });
 if (shots) await mkdir(shots, { recursive: true });
 
@@ -88,10 +88,6 @@ try {
         const { bottom } = element.getBoundingClientRect();
         window.scrollTo({ top: window.scrollY + bottom - window.innerHeight * ratio, behavior: "instant" });
       }, ratio);
-      const scrollPastArtwork = () => stage.evaluate((element) => {
-        const { bottom } = element.getBoundingClientRect();
-        window.scrollTo({ top: window.scrollY + bottom + 12, behavior: "instant" });
-      });
       const waitForFloatingCTA = (visible) => page.waitForFunction((visible) => {
         const element = document.querySelector("[data-reader-preview-floating-cta]");
         return element.hasAttribute("data-visible") === visible
@@ -100,7 +96,7 @@ try {
 
       await bringDirectoryTo(0.7);
       await waitForFloatingCTA(false);
-      await scrollPastArtwork();
+      await bringDirectoryTo(0.45);
       await waitForFloatingCTA(true);
       assert.equal(await floatingCTA.evaluate((element) => getComputedStyle(element).position), "fixed");
       assert.equal(await floatingCTA.evaluate((element) => getComputedStyle(element).transitionDuration === "0s"), reducedMotion);
@@ -111,25 +107,33 @@ try {
       const cookiesBox = await page.locator("[data-analytics-preferences]").boundingBox();
       assert.ok(directoryBox && floatingBox && mainBox && cookiesBox);
       const artworkBox = await stage.boundingBox();
-      assert.ok(artworkBox && artworkBox.y + artworkBox.height <= 0, "the image is above the viewport");
+      assert.ok(artworkBox && artworkBox.y + artworkBox.height < floatingBox.y, "the floating CTA clears the image");
       assert.ok(floatingBox.y > directoryBox.y + directoryBox.height, "the floating CTA clears the image directory");
-      assert.ok(mainBox.y >= height, "the article's course button has not yet entered the viewport");
+      assert.ok(mainBox.y - floatingBox.y >= 120, "the CTA has room to stay visible while scrolling");
       assert.ok(floatingBox.y + floatingBox.height <= cookiesBox.y, "the floating CTA clears Cookie Settings");
       await screenshot(page, `floating-cta-${name}.png`);
 
+      if (name === "mobile-wide") {
+        await page.locator("[data-analytics-preferences]").click();
+        await waitForFloatingCTA(false);
+        await page.getByRole("button", { name: "只使用必要 Cookie" }).click();
+        await waitForFloatingCTA(true);
+      }
+
       await cardLink.evaluate((element) => {
+        const floating = document.querySelector("[data-reader-preview-floating-cta]");
         const { top } = element.getBoundingClientRect();
-        window.scrollTo({ top: window.scrollY + top - window.innerHeight + 20, behavior: "instant" });
+        window.scrollTo({ top: window.scrollY + top - floating.offsetTop + 16, behavior: "instant" });
       });
       await waitForFloatingCTA(false);
       assert.equal(await floatingCTA.evaluate((element) => element.inert), true);
 
-      await scrollPastArtwork();
+      await bringDirectoryTo(0.45);
       await waitForFloatingCTA(true);
       await bringDirectoryTo(0.7);
       await waitForFloatingCTA(false);
 
-      await scrollPastArtwork();
+      await bringDirectoryTo(0.45);
       await waitForFloatingCTA(true);
       const [popup] = await Promise.all([page.waitForEvent("popup"), floatingLink.click()]);
       await popup.waitForURL(classroom);

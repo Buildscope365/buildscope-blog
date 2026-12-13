@@ -61,17 +61,16 @@ const { url, slidesVerified, placement = "card" } = Astro.props;
       box-shadow: 0 6px 24px #10243b44;
       visibility: hidden;
       opacity: 0;
-      transform: translateY(28px);
+      transform: translateY(40px);
       transition: opacity 240ms ease, transform 240ms ease, visibility 0s linear 240ms;
     }
-    .floating-cta[data-visible] { visibility: visible; opacity: 1; transform: translateY(0); transition-delay: 0s; }
-    :global(body:has([data-analytics-consent]:not([hidden]))) .floating-cta { display: none; }
+    .floating-cta[data-visible] { visibility: visible; opacity: 1; transform: translateY(0); transition-duration: 420ms, 420ms, 0s; transition-delay: 0s; }
     .floating-cta p { margin: 0; color: #fff; font-size: .72rem; }
     .floating-cta p:first-child { color: #ffcc00; font-size: .8rem; font-weight: 900; }
     .floating-cta .action { white-space: nowrap; font-size: .8rem; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .floating-cta { transition: none; }
+    .floating-cta, .floating-cta[data-visible] { transition: none; }
   }
 </style>
 
@@ -81,11 +80,11 @@ const { url, slidesVerified, placement = "card" } = Astro.props;
   const preview = document.querySelector<HTMLElement>("[data-reader-member-preview]");
   const floatingCTA = preview?.querySelector<HTMLElement>("[data-reader-preview-floating-cta]");
   const directory = preview?.querySelector("[data-preview-navigator]");
-  const stage = preview?.querySelector("[data-stage]");
+  const cookieBanner = document.querySelector<HTMLElement>("[data-analytics-consent]");
   const mainLink = document.querySelector("#reader-learning-lab a[data-reader-preview-cta='card']");
   const article = preview?.closest("article");
 
-  if (floatingCTA && directory && stage && mainLink && article) {
+  if (floatingCTA && directory && mainLink && article) {
     const mobile = window.matchMedia("(max-width: 767px)");
     let frame = 0;
 
@@ -94,9 +93,9 @@ const { url, slidesVerified, placement = "card" } = Astro.props;
       const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
       const viewportTop = window.visualViewport?.offsetTop ?? 0;
       const show = mobile.matches
-        && stage.getBoundingClientRect().bottom <= viewportTop
+        && cookieBanner?.hidden !== false
         && directory.getBoundingClientRect().bottom <= viewportTop + viewportHeight / 2
-        && mainLink.getBoundingClientRect().top >= viewportTop + viewportHeight;
+        && mainLink.getBoundingClientRect().top > floatingCTA.offsetTop;
 
       floatingCTA.toggleAttribute("data-visible", show);
       floatingCTA.inert = !show;
@@ -111,6 +110,9 @@ const { url, slidesVerified, placement = "card" } = Astro.props;
     window.addEventListener("pageshow", scheduleUpdate);
     window.visualViewport?.addEventListener("resize", scheduleUpdate);
     if ("ResizeObserver" in window) new ResizeObserver(scheduleUpdate).observe(article);
+    if (cookieBanner) {
+      new MutationObserver(scheduleUpdate).observe(cookieBanner, { attributes: true, attributeFilter: ["hidden"] });
+    }
     updateVisibility();
   }
 
