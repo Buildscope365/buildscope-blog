@@ -2,6 +2,11 @@ export type ConversionEventName =
   | "visual_library_open"
   | "carousel_slide_view"
   | "carousel_complete"
+  | "visual_preview_view"
+  | "visual_preview_complete"
+  | "locked_slide_click"
+  | "learning_lab_cta_click"
+  | "floating_cta_click"
   | "visual_library_search"
   | "skool_cta_click"
   | "pro_page_view"
@@ -32,6 +37,11 @@ export type ConversionEventParameters = {
   site_edition?: "english";
   article_id?: string;
   article_slug?: string;
+  article_title?: string;
+  slide_number?: number;
+  preview_count?: number;
+  total_slide_count?: number;
+  cta_position?: string;
   article_category?: string;
   article_region?: string;
   placement?: string;
@@ -326,7 +336,7 @@ function installSkoolClickTracking(): void {
     const target = event.target;
     if (!(target instanceof Element)) return;
     const link = target.closest<HTMLAnchorElement>("a[href]");
-    if (!link) return;
+    if (!link || link.hasAttribute("data-reader-preview-cta")) return;
 
     let destination: URL;
     try {

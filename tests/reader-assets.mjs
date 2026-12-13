@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
+import { readerMemberPreview } from "../src/data/reader-member-preview.ts";
 
 const files = (await readdir("src/content/readers")).filter((name) => name.endsWith(".md"));
 const sitemap = await readFile("dist/sitemap.xml", "utf8");
@@ -17,7 +18,15 @@ for (const name of files) {
   const paths = [...frontmatter.matchAll(/^\s*-\s+src:\s*["']?([^\s"']+)["']?\s*$/gm)].map((match) => match[1]);
   assert.ok(paths.length >= 1, `${slug}: missing slides`);
   assert.equal(new Set(paths).size, paths.length, `${slug}: duplicate slides`);
-  for (const path of paths) {
+  const publicPaths = slug === readerMemberPreview.slug
+    ? readerMemberPreview.publicPages.map((page) => paths[page - 1])
+    : paths;
+  const lockedPaths = paths.filter((path) => !publicPaths.includes(path));
+  for (const path of lockedPaths) {
+    await assert.rejects(stat(join("public", path.slice(1))), { code: "ENOENT" });
+    await assert.rejects(stat(join("dist", path.slice(1))), { code: "ENOENT" });
+  }
+  for (const path of publicPaths) {
     assert.ok(path.startsWith("/images/"), `${slug}: non-local image ${path}`);
     assert.ok((await stat(join("public", path.slice(1)))).isFile(), `${slug}: missing ${path}`);
     images++;
@@ -26,7 +35,8 @@ for (const name of files) {
   assert.ok(sitemap.includes(`<loc>https://buildscope-blog.com/read/${slug}/</loc>`), `${slug}: missing from sitemap`);
   const html = await readFile(join("dist/read", slug, "index.html"), "utf8");
   const rendered = [...html.matchAll(/<figure\b[^>]*\bdata-slide\b[^>]*>[\s\S]*?<img\b[^>]*\bsrc="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(rendered, paths, `${slug}: rendered slide order differs from content`);
+  assert.deepEqual(rendered, publicPaths, `${slug}: rendered slide order differs from content`);
+  lockedPaths.forEach((path) => assert.ok(!html.includes(path), `${slug}: locked image URL in reader HTML`));
   publicReaders++;
 }
 console.log(`Reader assets: ${files.length} entries, ${publicReaders} public URLs, ${images} images; all sequences verified.`);

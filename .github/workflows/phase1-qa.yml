@@ -23,6 +23,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          PUBLIC_GA4_DEBUG_MODE: "true"
       - run: node tests/learning-lab-links.mjs
       - run: node tests/english-edition.mjs
       - run: npm run test:assets
@@ -32,6 +34,7 @@ jobs:
           npm run preview -- --host 127.0.0.1 --port 4321 > /tmp/astro-preview.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4321/sitemap.xml > /dev/null && break; sleep 1; done
           npm run test:e2e
+          node tests/reader-member-preview-browser.mjs
           node tests/sop-browser.mjs
           node tests/nec-browser.mjs
           node tests/construction-ai-browser.mjs
@@ -48,3 +51,43 @@ jobs:
           name: phase1-desktop-mobile-screenshots
           path: /tmp/buildscope-phase1-screenshots/
           if-no-files-found: warn
+  reader-pilot-preview:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/visual-library-member-preview-pilot' && github.base_ref == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    concurrency:
+      group: buildscope-reader-member-preview-pilot
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          PUBLIC_GA4_MEASUREMENT_ID: ""
+      - name: Publish isolated Reader pilot preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo 'Cloudflare Preview skipped: repository preview credentials unavailable.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          printf '  X-Robots-Tag: noindex, nofollow\n' >> dist/_headers
+          npx wrangler preview --name buildscope-reader-member-preview-pilot --ignore-base-config --var PREVIEW_MODE:true 2>&1 | tee /tmp/buildscope-reader-preview.log
+          URL=$(grep -Eo 'https://[a-zA-Z0-9.-]+\.workers\.dev' /tmp/buildscope-reader-preview.log | head -1)
+          test -n "$URL"
+          ROUTE="$URL/read/practical-completion/"
+          curl -fsS --retry 5 --retry-delay 2 "$ROUTE" -o /tmp/buildscope-reader-preview.html
+          grep -q 'data-reader-member-preview' /tmp/buildscope-reader-preview.html
+          for page in 02 03 04 05 06 08 09; do
+            test "$(curl -sS -o /dev/null -w '%{http_code}' "$URL/images/readers/practical-completion/$page.webp")" = 404
+          done
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$URL/admin/")" = 404
+          printf 'Cloudflare Preview: %s\n' "$ROUTE" >> "$GITHUB_STEP_SUMMARY"

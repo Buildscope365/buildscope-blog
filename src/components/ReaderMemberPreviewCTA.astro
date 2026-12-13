@@ -1,0 +1,98 @@
+---
+interface Props {
+  url: string;
+  slidesVerified: boolean;
+}
+const { url, slidesVerified } = Astro.props;
+---
+
+<aside id="reader-learning-lab" class="learning-lab" aria-labelledby="reader-learning-heading" tabindex="-1">
+  <p class="brand">BuildScope Learning Lab</p>
+  <h2 id="reader-learning-heading">由睇明白，到真正識應用。</h2>
+  <p>你現正閱讀2張公開工程圖解。</p>
+  <p>{slidesVerified
+    ? "完整9張工程圖解及延伸學習內容，已於 BuildScope Learning Lab 提供，助你由理解工程概念，進一步掌握實務應用。"
+    : "繼續學習 Practical Completion 專題，由判斷 Defect 會否影響完工，到核對 PC 前嘅檢查及交收安排。"}</p>
+  <ul>
+    {slidesVerified && <li>完整9張工程圖解</li>}
+    <li>Micro Course 專題學習</li>
+    <li>工程實務及延伸知識</li>
+  </ul>
+  <p class="brand tagline">READ · LEARN · APPLY</p>
+  <a class="action" href={url} target="_blank" rel="noopener noreferrer" data-reader-preview-cta="card">
+    {slidesVerified ? "解鎖完整9張工程圖解" : "前往 Practical Completion 課程"} <span aria-hidden="true">→</span>
+  </a>
+</aside>
+
+<aside class="floating" data-reader-preview-floating hidden aria-label="繼續學習">
+  <div>
+    <p>{slidesVerified ? "完整9張工程圖解" : "Practical Completion"}</p>
+    <p>{slidesVerified ? "尚有7張會員專屬圖解" : "BuildScope Learning Lab"}</p>
+  </div>
+  <a class="action" href={url} target="_blank" rel="noopener noreferrer" data-reader-preview-cta="floating">繼續閱讀 <span aria-hidden="true">→</span></a>
+</aside>
+
+<style>
+  .learning-lab { width: min(100%, 46rem); margin: 24px auto 0; padding: clamp(20px, 4vw, 36px); border-radius: 16px; background: #10243b; color: #fff; scroll-margin-top: 16px; }
+  .learning-lab:focus { outline: 2px solid #10243b; outline-offset: 4px; }
+  h2 { margin: 0 0 .65rem; font-size: clamp(1.3rem, 3vw, 1.9rem); line-height: 1.35; }
+  .learning-lab p { margin: 0 0 .55rem; line-height: 1.65; }
+  .brand { color: #ffcc00; font-size: .78rem; font-weight: 900; letter-spacing: .06em; }
+  ul { display: grid; gap: .35rem; padding: 0; margin: .9rem 0; list-style: none; }
+  li::before { content: "✓"; color: #ffcc00; font-weight: 900; margin-inline-end: .6rem; }
+  .learning-lab .tagline { margin-bottom: 1rem; }
+  .action { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: .55rem .85rem; border-radius: 8px; background: #ffcc00; color: #10243b; font-weight: 900; text-align: center; }
+  .action:hover, .action:focus-visible { background: #ffe17a; }
+  .floating { display: none; }
+  @media (max-width: 767px) {
+    .learning-lab .action { width: 100%; }
+    .floating:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: fixed; inset-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 20; padding: 8px 10px; border: 1px solid #43576b; border-radius: 12px; background: #10243b; color: white; box-shadow: 0 4px 20px rgb(5 16 28 / .24); }
+    .floating p { margin: 0; color: #fff; font-size: .72rem; }
+    .floating p:first-child { color: #ffcc00; font-size: .8rem; font-weight: 900; }
+    .floating .action { white-space: nowrap; font-size: .8rem; }
+  }
+</style>
+
+<script>
+  import { trackConversionEvent } from "../scripts/conversionTracking";
+
+  const preview = document.querySelector<HTMLElement>("[data-reader-member-preview]");
+  const navigator = preview?.querySelector("[data-preview-navigator]");
+  const card = document.getElementById("reader-learning-lab");
+  const floating = document.querySelector<HTMLElement>("[data-reader-preview-floating]");
+  const consent = document.querySelector<HTMLElement>("[data-analytics-consent]");
+
+  if (preview && card && floating && navigator) {
+    const mobile = window.matchMedia("(max-width: 767px)");
+    const updateFloating = () => {
+      floating.hidden = !mobile.matches || window.scrollY < 96 ||
+        card.getBoundingClientRect().top <= window.innerHeight ||
+        navigator.getBoundingClientRect().top < window.innerHeight ||
+        Boolean(consent && !consent.hidden);
+    };
+
+    window.addEventListener("scroll", updateFloating, { passive: true });
+    window.addEventListener("resize", updateFloating);
+    const resizeObserver = new ResizeObserver(updateFloating);
+    resizeObserver.observe(preview);
+    resizeObserver.observe(card);
+    if (consent) new MutationObserver(updateFloating).observe(consent, { attributes: true, attributeFilter: ["hidden"] });
+    updateFloating();
+
+    for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-reader-preview-cta]")) {
+      link.addEventListener("click", () => {
+        const position = link.dataset.readerPreviewCta;
+        trackConversionEvent(position === "floating" ? "floating_cta_click" : "learning_lab_cta_click", {
+          article_slug: preview.dataset.articleSlug,
+          article_title: preview.dataset.articleTitle,
+          content_category: preview.dataset.contentCategory,
+          preview_count: preview.querySelectorAll("[data-preview-index]").length,
+          total_slide_count: Number(preview.dataset.totalSlides),
+          cta_position: position,
+          destination_type: "classroom",
+          destination_url: link.href,
+        });
+      });
+    }
+  }
+</script>
