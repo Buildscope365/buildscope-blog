@@ -52,7 +52,7 @@ jobs:
           path: /tmp/buildscope-phase1-screenshots/
           if-no-files-found: warn
   reader-pilot-preview:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feature/visual-library-member-preview-pilot' || github.head_ref == 'fix/practical-completion-directory-cta') && github.base_ref == 'main'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feature/visual-library-member-preview-pilot' || github.head_ref == 'fix/practical-completion-directory-cta' || github.head_ref == 'fix/practical-completion-cta-scroll-reveal') && github.base_ref == 'main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -83,6 +83,8 @@ jobs:
           PREVIEW_NAME=buildscope-reader-member-preview-pilot
           if [ "$GITHUB_HEAD_REF" = 'fix/practical-completion-directory-cta' ]; then
             PREVIEW_NAME=buildscope-reader-directory-cta
+          elif [ "$GITHUB_HEAD_REF" = 'fix/practical-completion-cta-scroll-reveal' ]; then
+            PREVIEW_NAME=buildscope-reader-cta-scroll-reveal
           fi
           npx wrangler preview --name "$PREVIEW_NAME" --ignore-base-config --var PREVIEW_MODE:true 2>&1 | tee /tmp/buildscope-reader-preview.log
           URL=$(grep -Eo 'https://[a-zA-Z0-9.-]+\.workers\.dev' /tmp/buildscope-reader-preview.log | head -1)
