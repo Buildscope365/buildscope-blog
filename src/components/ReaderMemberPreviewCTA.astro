@@ -49,6 +49,14 @@ const { url, slidesVerified, placement = "card" } = Astro.props;
     .directory-cta p { margin: 0; color: #fff; font-size: .72rem; }
     .directory-cta p:first-child { color: #ffcc00; font-size: .8rem; font-weight: 900; }
     .directory-cta .action { white-space: nowrap; font-size: .8rem; }
+    .directory-cta[data-reveal-pending]:not(:focus-within) { opacity: 0; pointer-events: none; }
+  }
+  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+    .directory-cta[data-scroll-revealed] { animation: directory-cta-enter 320ms ease-out; }
+  }
+  @keyframes directory-cta-enter {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 </style>
 
@@ -56,6 +64,26 @@ const { url, slidesVerified, placement = "card" } = Astro.props;
   import { trackConversionEvent } from "../scripts/conversionTracking";
 
   const preview = document.querySelector<HTMLElement>("[data-reader-member-preview]");
+  const directoryCTA = preview?.querySelector<HTMLElement>("[data-reader-preview-directory-cta]");
+  if (directoryCTA) {
+    directoryCTA.setAttribute("data-reveal-pending", "");
+
+    const revealOnScroll = () => {
+      if (window.scrollY <= 0) return;
+      const { top, bottom, height } = directoryCTA.getBoundingClientRect();
+      if (height === 0 || top < 0 || bottom > window.innerHeight) return;
+
+      directoryCTA.removeAttribute("data-reveal-pending");
+      directoryCTA.setAttribute("data-scroll-revealed", "");
+      window.removeEventListener("scroll", revealOnScroll);
+      window.removeEventListener("resize", revealOnScroll);
+    };
+
+    window.addEventListener("scroll", revealOnScroll, { passive: true });
+    window.addEventListener("resize", revealOnScroll);
+    revealOnScroll();
+  }
+
   if (preview) {
     for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-reader-preview-cta]")) {
       link.addEventListener("click", () => {

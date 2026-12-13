@@ -28,7 +28,13 @@ async function seo(page) {
 try {
   for (const [name, width, height] of sizes) {
     const mobile = width < 768;
-    const context = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile });
+    const reducedMotion = name === "mobile-small";
+    const context = await browser.newContext({
+      viewport: { width, height },
+      isMobile: mobile,
+      hasTouch: mobile,
+      reducedMotion: reducedMotion ? "reduce" : "no-preference",
+    });
     const page = await context.newPage();
     const errors = [];
     const images = [];
@@ -80,7 +86,20 @@ try {
     if (mobile) {
       const initialBox = await directoryCTA.boundingBox();
       assert.ok(initialBox && initialBox.y >= height, "the CTA starts below the viewport");
-      await nav.evaluate((element) => element.scrollIntoView({ block: "start" }));
+      assert.equal(await directoryCTA.evaluate((element) => getComputedStyle(element).opacity), "0");
+      await nav.evaluate((element) => {
+        const { bottom } = element.getBoundingClientRect();
+        window.scrollTo({ top: window.scrollY + bottom - window.innerHeight + 4, behavior: "instant" });
+      });
+      const justBelow = await directoryCTA.boundingBox();
+      assert.ok(justBelow && justBelow.y > height, "the reader has not reached the CTA");
+      assert.equal(await directoryCTA.evaluate((element) => getComputedStyle(element).opacity), "0");
+
+      await nav.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+      await page.locator("[data-reader-preview-directory-cta][data-scroll-revealed]").waitFor({ state: "attached" });
+      const animation = await directoryCTA.evaluate((element) => getComputedStyle(element).animationName);
+      assert.equal(animation === "none", reducedMotion);
+      await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-reader-preview-directory-cta]")).opacity === "1");
       const navBox = await nav.boundingBox();
       const ctaBox = await directoryCTA.boundingBox();
       const noteBox = await page.locator(".reader-note").boundingBox();
