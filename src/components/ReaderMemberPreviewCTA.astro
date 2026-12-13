@@ -1,19 +1,22 @@
 ---
+import type { ReaderMemberPreviewConfig } from "../data/reader-member-preview";
+
 interface Props {
   url: string;
-  slidesVerified: boolean;
+  config: ReaderMemberPreviewConfig;
   placement?: "card" | "directory";
 }
-const { url, slidesVerified, placement = "card" } = Astro.props;
+const { url, config, placement = "card" } = Astro.props;
+const { classroomSlidesVerified: slidesVerified, publicPages, courseName, courseSummary } = config;
 ---
 
 {placement === "card" ? <aside id="reader-learning-lab" class="learning-lab" aria-labelledby="reader-learning-heading" tabindex="-1">
   <p class="brand">BuildScope Learning Lab</p>
   <h2 id="reader-learning-heading">由睇明白，到真正識應用。</h2>
-  <p>你現正閱讀2張公開工程圖解。</p>
+  <p>你現正閱讀{publicPages.length}張公開工程圖解。</p>
   <p>{slidesVerified
     ? "完整9張工程圖解及延伸學習內容，已於 BuildScope Learning Lab 提供，助你由理解工程概念，進一步掌握實務應用。"
-    : "繼續學習 Practical Completion 專題，由判斷 Defect 會否影響完工，到核對 PC 前嘅檢查及交收安排。"}</p>
+    : courseSummary}</p>
   <ul>
     {slidesVerified && <li>完整9張工程圖解</li>}
     <li>Micro Course 專題學習</li>
@@ -21,11 +24,11 @@ const { url, slidesVerified, placement = "card" } = Astro.props;
   </ul>
   <p class="brand tagline">READ · LEARN · APPLY</p>
   <a class="action" href={url} target="_blank" rel="noopener noreferrer" data-reader-preview-cta="card">
-    {slidesVerified ? "解鎖完整9張工程圖解" : "前往 Practical Completion 課程"} <span aria-hidden="true">→</span>
+    {slidesVerified ? "解鎖完整9張工程圖解" : `前往 ${courseName} 課程`} <span aria-hidden="true">→</span>
   </a>
 </aside> : <aside class="floating-cta" data-reader-preview-floating-cta inert aria-label="繼續學習">
   <div>
-    <p>{slidesVerified ? "完整9張工程圖解" : "Practical Completion"}</p>
+    <p>{slidesVerified ? "完整9張工程圖解" : courseName}</p>
     <p>{slidesVerified ? "尚有7張會員專屬圖解" : "BuildScope Learning Lab"}</p>
   </div>
   <a class="action" href={url} target="_blank" rel="noopener noreferrer" data-reader-preview-cta="directory">繼續閱讀 <span aria-hidden="true">→</span></a>

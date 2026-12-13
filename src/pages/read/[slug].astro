@@ -4,7 +4,7 @@ import CarouselViewer from "../../components/CarouselViewer.astro";
 import SkoolConversionCTA from "../../components/SkoolConversionCTA.astro";
 import ReaderMemberPreview from "../../components/ReaderMemberPreview.astro";
 import ReaderMemberPreviewCTA from "../../components/ReaderMemberPreviewCTA.astro";
-import { readerMemberPreview } from "../../data/reader-member-preview";
+import { readerMemberPreviews } from "../../data/reader-member-preview";
 import { getReaders } from "../../data/readers";
 
 export async function getStaticPaths() {
@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 }
 
 const { reader } = Astro.props;
-const memberPreview = reader.slug === readerMemberPreview.slug ? readerMemberPreview : undefined;
+const memberPreview = readerMemberPreviews.find(({ slug }) => slug === reader.slug);
 ---
 
 <BaseLayout
@@ -63,7 +63,7 @@ const memberPreview = reader.slug === readerMemberPreview.slug ? readerMemberPre
       </aside>
     )}
 
-    {memberPreview && reader.skoolCourseUrl ? <ReaderMemberPreviewCTA url={reader.skoolCourseUrl} slidesVerified={memberPreview.classroomSlidesVerified} /> : <SkoolConversionCTA
+    {memberPreview && reader.skoolCourseUrl ? <ReaderMemberPreviewCTA url={reader.skoolCourseUrl} config={memberPreview} /> : <SkoolConversionCTA
       contentId={reader.slug}
       contentTitle={reader.title}
       contentCategory={reader.category}
