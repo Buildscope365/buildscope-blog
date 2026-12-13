@@ -2,11 +2,11 @@
 import CarouselViewer from "./CarouselViewer.astro";
 import ReaderMemberPreviewCTA from "./ReaderMemberPreviewCTA.astro";
 import type { ReaderItem } from "../data/readers";
-import type { readerMemberPreview } from "../data/reader-member-preview";
+import type { ReaderMemberPreviewConfig } from "../data/reader-member-preview";
 
 interface Props {
   reader: ReaderItem;
-  config: typeof readerMemberPreview;
+  config: ReaderMemberPreviewConfig;
 }
 
 const { reader, config } = Astro.props;
@@ -47,12 +47,12 @@ const slides = publicPages.map((page) => ({ ...reader.slides[page - 1], width: 1
         })}
       </ol>
     </nav>
-    <p>{classroomSlidesVerified
-      ? "你現正閱讀2張公開工程圖解，其餘7張圖解可於 BuildScope Learning Lab 繼續閱讀。"
-      : "你現正閱讀2張公開工程圖解。可於 BuildScope Learning Lab 繼續學習 Practical Completion 專題。"}</p>
+    <p>你現正閱讀{slides.length}張公開工程圖解{classroomSlidesVerified
+      ? `，其餘${total - slides.length}張圖解可於 BuildScope Learning Lab 繼續閱讀。`
+      : `。可於 BuildScope Learning Lab 繼續學習 ${config.courseName} 專題。`}</p>
   </div>
 
-  {reader.skoolCourseUrl && <ReaderMemberPreviewCTA url={reader.skoolCourseUrl} slidesVerified={classroomSlidesVerified} placement="directory" />}
+  {reader.skoolCourseUrl && <ReaderMemberPreviewCTA url={reader.skoolCourseUrl} config={config} placement="directory" />}
 
   <dialog class="image-dialog" aria-label="放大工程圖解" data-preview-dialog>
     <form method="dialog"><button type="submit" autofocus>關閉放大圖 ×</button></form>
@@ -125,7 +125,7 @@ const slides = publicPages.map((page) => ({ ...reader.slides[page - 1], width: 1
 
     routes.forEach((button, index) => {
       button.addEventListener("click", () => {
-        dots[index].click();
+        dots[index]?.click();
         carousel.focus({ preventScroll: true });
         carousel.scrollIntoView({ block: "start" });
       });

@@ -8,12 +8,13 @@ interface Props {
   publicPreview?: { pages: readonly number[]; total: number; verified: boolean };
 }
 const { slides, title, newsPreview, publicPreview } = Astro.props;
+const singleMemberPreview = publicPreview && slides.length === 1;
 ---
 
 <section class:list={["carousel-shell", { "news-preview": newsPreview, "member-preview": publicPreview }]} data-carousel data-active-index="0" data-is-complete="false" aria-label={`${title}，${slides.length} 張圖解`} aria-roledescription="carousel" tabindex="0">
   <div class="carousel-topline">
-    {publicPreview ? <p>{slides.length}張公開預覽 · {publicPreview.total - slides.length}張{publicPreview.verified ? "會員專屬" : "保留"}圖解</p> : !newsPreview && <p>Visual explainer</p>}
-    <p class="carousel-counter" aria-live="polite">{publicPreview && <span>公開預覽 </span>}<span data-current>{publicPreview ? "1" : "01"}</span><span aria-hidden="true">{publicPreview ? "/" : " / "}</span><span class="visually-hidden">，共</span><span>{publicPreview ? slides.length : String(slides.length).padStart(2, "0")}</span></p>
+    {publicPreview ? <p>{slides.length}張公開預覽{publicPreview.total > slides.length && ` · ${publicPreview.total - slides.length}張${publicPreview.verified ? "會員專屬" : "保留"}圖解`}</p> : !newsPreview && <p>Visual explainer</p>}
+    {!singleMemberPreview && <p class="carousel-counter" aria-live="polite">{publicPreview && <span>公開預覽 </span>}<span data-current>{publicPreview ? "1" : "01"}</span><span aria-hidden="true">{publicPreview ? "/" : " / "}</span><span class="visually-hidden">，共</span><span>{publicPreview ? slides.length : String(slides.length).padStart(2, "0")}</span></p>}
   </div>
   <div class="carousel-stage" data-stage>
     {slides.map((slide, index) => (
@@ -22,15 +23,17 @@ const { slides, title, newsPreview, publicPreview } = Astro.props;
         <figcaption class="visually-hidden">{slide.label}</figcaption>
       </figure>
     ))}
-    <button class="carousel-arrow previous" type="button" data-previous aria-label="上一張" disabled><span aria-hidden="true">←</span></button>
-    <button class="carousel-arrow next" type="button" data-next aria-label="下一張"><span aria-hidden="true">→</span></button>
+    {!singleMemberPreview && <>
+      <button class="carousel-arrow previous" type="button" data-previous aria-label="上一張" disabled><span aria-hidden="true">←</span></button>
+      <button class="carousel-arrow next" type="button" data-next aria-label="下一張"><span aria-hidden="true">→</span></button>
+    </>}
   </div>
-  <div class="carousel-controls">
+  {!singleMemberPreview && <div class="carousel-controls">
     <div class="carousel-dots" aria-label="選擇 Carousel 頁面">
       {slides.map((slide, index) => <button class:list={["carousel-dot", index === 0 && "is-active"]} type="button" data-dot data-index={index} aria-label={`前往第 ${publicPreview?.pages[index] ?? index + 1} 張：${slide.label}`} aria-current={index === 0 ? "true" : undefined}></button>)}
     </div>
     <p class="swipe-hint"><span aria-hidden="true">←</span> {newsPreview ? "左右滑動切換" : "手機左右 Swipe"} <span aria-hidden="true">→</span></p>
-  </div>
+  </div>}
 </section>
 
 <style>

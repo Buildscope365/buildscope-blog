@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { readerMemberPreview } from "../src/data/reader-member-preview.ts";
+import { readerMemberPreviews } from "../src/data/reader-member-preview.ts";
 
 const files = (await readdir("src/content/readers")).filter((name) => name.endsWith(".md"));
 const sitemap = await readFile("dist/sitemap.xml", "utf8");
@@ -18,8 +18,9 @@ for (const name of files) {
   const paths = [...frontmatter.matchAll(/^\s*-\s+src:\s*["']?([^\s"']+)["']?\s*$/gm)].map((match) => match[1]);
   assert.ok(paths.length >= 1, `${slug}: missing slides`);
   assert.equal(new Set(paths).size, paths.length, `${slug}: duplicate slides`);
-  const publicPaths = slug === readerMemberPreview.slug
-    ? readerMemberPreview.publicPages.map((page) => paths[page - 1])
+  const memberPreview = readerMemberPreviews.find((preview) => preview.slug === slug);
+  const publicPaths = memberPreview
+    ? memberPreview.publicPages.map((page) => paths[page - 1])
     : paths;
   const lockedPaths = paths.filter((path) => !publicPaths.includes(path));
   for (const path of lockedPaths) {
