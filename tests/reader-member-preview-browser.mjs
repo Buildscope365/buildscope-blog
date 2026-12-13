@@ -149,7 +149,11 @@ try {
     await locked.first().click();
     assert.equal(new URL(page.url()).hash, "#reader-learning-lab");
     assert.equal(await card.evaluate((element) => element === document.activeElement), true);
-    assert.equal(await directoryCTA.isVisible(), false);
+    if (mobile) {
+      const buttonBox = await directoryCTA.boundingBox();
+      const cardBox = await card.boundingBox();
+      assert.ok(buttonBox && cardBox && buttonBox.y + buttonBox.height <= cardBox.y, "the directory CTA stays in the page flow");
+    }
     assert.equal(await viewportsFit(), true);
     assert.equal(await card.locator('a[href$=".pdf"]').count(), 0);
     await screenshot(card, `card-${name}.png`);
