@@ -5,6 +5,7 @@ export interface ReaderMemberPreviewConfig {
   classroomSlidesVerified: boolean;
   courseName: string;
   courseSummary: string;
+  floatingActionLabel?: string;
 }
 
 export const readerMemberPreview: ReaderMemberPreviewConfig = {
@@ -22,6 +23,7 @@ const fireServicesPreview: ReaderMemberPreviewConfig = {
   originalPages: [1, 7],
   classroomSlidesVerified: false,
   courseName: "Fire Services",
+  floatingActionLabel: "完整9頁PDF圖解",
   courseSummary: "由煙霧探測、火警警報到消防泵同排煙，睇清各個設備嘅觸發條件，以及點樣用聯動表核對系統反應。",
 };
 
