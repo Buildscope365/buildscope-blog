@@ -23,15 +23,13 @@ const { url, slidesVerified, placement = "card" } = Astro.props;
   <a class="action" href={url} target="_blank" rel="noopener noreferrer" data-reader-preview-cta="card">
     {slidesVerified ? "解鎖完整9張工程圖解" : "前往 Practical Completion 課程"} <span aria-hidden="true">→</span>
   </a>
-</aside> : <div class="directory-cta-slot" data-reader-preview-cta-slot>
-  <aside class="directory-cta" data-reader-preview-directory-cta inert aria-label="繼續學習">
-    <div>
-      <p>{slidesVerified ? "完整9張工程圖解" : "Practical Completion"}</p>
-      <p>{slidesVerified ? "尚有7張會員專屬圖解" : "BuildScope Learning Lab"}</p>
-    </div>
-    <a class="action" href={url} target="_blank" rel="noopener noreferrer" data-reader-preview-cta="directory">繼續閱讀 <span aria-hidden="true">→</span></a>
-  </aside>
-</div>}
+</aside> : <aside class="floating-cta" data-reader-preview-floating-cta inert aria-label="繼續學習">
+  <div>
+    <p>{slidesVerified ? "完整9張工程圖解" : "Practical Completion"}</p>
+    <p>{slidesVerified ? "尚有7張會員專屬圖解" : "BuildScope Learning Lab"}</p>
+  </div>
+  <a class="action" href={url} target="_blank" rel="noopener noreferrer" data-reader-preview-cta="directory">繼續閱讀 <span aria-hidden="true">→</span></a>
+</aside>}
 
 <style>
   .learning-lab { width: min(100%, 46rem); margin: 24px auto 0; padding: clamp(20px, 4vw, 36px); border-radius: 16px; background: #10243b; color: #fff; scroll-margin-top: 16px; }
@@ -44,11 +42,13 @@ const { url, slidesVerified, placement = "card" } = Astro.props;
   .learning-lab .tagline { margin-bottom: 1rem; }
   .action { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: .55rem .85rem; border-radius: 8px; background: #ffcc00; color: #10243b; font-weight: 900; text-align: center; }
   .action:hover, .action:focus-visible { background: #ffe17a; }
-  .directory-cta-slot { display: none; }
+  .floating-cta { display: none; }
   @media (max-width: 767px) {
     .learning-lab .action { width: 100%; }
-    .directory-cta-slot { display: block; width: min(100%, 46rem); margin-inline: auto; padding-top: 8px; }
-    .directory-cta {
+    .floating-cta {
+      position: fixed;
+      z-index: 20;
+      inset: auto .875rem calc(3.75rem + env(safe-area-inset-bottom)) .875rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -61,16 +61,16 @@ const { url, slidesVerified, placement = "card" } = Astro.props;
       box-shadow: 0 6px 24px #10243b44;
       visibility: hidden;
       opacity: 0;
-      transform: translateY(-8px);
+      transform: translateY(40px);
       transition: opacity 240ms ease, transform 240ms ease, visibility 0s linear 240ms;
     }
-    .directory-cta[data-visible] { visibility: visible; opacity: 1; transform: translateY(0); transition-duration: 420ms, 420ms, 0s; transition-delay: 0s; }
-    .directory-cta p { margin: 0; color: #fff; font-size: .72rem; }
-    .directory-cta p:first-child { color: #ffcc00; font-size: .8rem; font-weight: 900; }
-    .directory-cta .action { white-space: nowrap; font-size: .8rem; }
+    .floating-cta[data-visible] { visibility: visible; opacity: 1; transform: translateY(0); transition-duration: 420ms, 420ms, 0s; transition-delay: 0s; }
+    .floating-cta p { margin: 0; color: #fff; font-size: .72rem; }
+    .floating-cta p:first-child { color: #ffcc00; font-size: .8rem; font-weight: 900; }
+    .floating-cta .action { white-space: nowrap; font-size: .8rem; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .directory-cta, .directory-cta[data-visible] { transition: none; }
+    .floating-cta, .floating-cta[data-visible] { transition: none; }
   }
 </style>
 
@@ -78,34 +78,42 @@ const { url, slidesVerified, placement = "card" } = Astro.props;
   import { trackConversionEvent } from "../scripts/conversionTracking";
 
   const preview = document.querySelector<HTMLElement>("[data-reader-member-preview]");
-  const directoryCTA = preview?.querySelector<HTMLElement>("[data-reader-preview-directory-cta]");
-  const slot = preview?.querySelector("[data-reader-preview-cta-slot]");
+  const floatingCTA = preview?.querySelector<HTMLElement>("[data-reader-preview-floating-cta]");
+  const directory = preview?.querySelector("[data-preview-navigator]");
   const cookieBanner = document.querySelector<HTMLElement>("[data-analytics-consent]");
   const mainLink = document.querySelector("#reader-learning-lab a[data-reader-preview-cta='card']");
+  const article = preview?.closest("article");
 
-  if (directoryCTA && slot && mainLink) {
-    let slotInView = false;
-    let mainLinkInView = false;
+  if (floatingCTA && directory && mainLink && article) {
+    const mobile = window.matchMedia("(max-width: 767px)");
+    let frame = 0;
 
     const updateVisibility = () => {
-      const show = slotInView && !mainLinkInView && cookieBanner?.hidden !== false;
-      directoryCTA.toggleAttribute("data-visible", show);
-      directoryCTA.inert = !show;
+      frame = 0;
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      const viewportTop = window.visualViewport?.offsetTop ?? 0;
+      const show = mobile.matches
+        && cookieBanner?.hidden !== false
+        && directory.getBoundingClientRect().bottom <= viewportTop + viewportHeight
+        && mainLink.getBoundingClientRect().top > floatingCTA.offsetTop;
+
+      floatingCTA.toggleAttribute("data-visible", show);
+      floatingCTA.inert = !show;
     };
 
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.target === slot) slotInView = entry.isIntersecting;
-        if (entry.target === mainLink) mainLinkInView = entry.isIntersecting;
-      }
-      updateVisibility();
-    });
+    const scheduleUpdate = () => {
+      if (!frame) frame = requestAnimationFrame(updateVisibility);
+    };
 
-    observer.observe(slot);
-    observer.observe(mainLink);
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("pageshow", scheduleUpdate);
+    window.visualViewport?.addEventListener("resize", scheduleUpdate);
+    if ("ResizeObserver" in window) new ResizeObserver(scheduleUpdate).observe(article);
     if (cookieBanner) {
-      new MutationObserver(updateVisibility).observe(cookieBanner, { attributes: true, attributeFilter: ["hidden"] });
+      new MutationObserver(scheduleUpdate).observe(cookieBanner, { attributes: true, attributeFilter: ["hidden"] });
     }
+    updateVisibility();
   }
 
   if (preview) {

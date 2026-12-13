@@ -52,12 +52,12 @@ try {
     assert.match(await page.title(), /Practical Completion.*BuildScope Visual Reader/);
     const carousel = page.locator("[data-carousel]");
     const stage = carousel.locator("[data-stage]");
-    const directoryCTA = page.locator("[data-reader-preview-directory-cta]");
+    const floatingCTA = page.locator("[data-reader-preview-floating-cta]");
     const nav = page.locator("[data-preview-navigator]");
     const card = page.locator("#reader-learning-lab");
     const picture = carousel.locator('[data-slide][aria-hidden="false"] img');
     const cardLink = card.getByRole("link");
-    const directoryLink = directoryCTA.locator("a");
+    const floatingLink = floatingCTA.locator("a");
     const locked = nav.locator("[data-locked-page]");
     const viewportsFit = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
@@ -65,8 +65,8 @@ try {
     assert.equal(await carousel.locator("[data-slide]").count(), 2);
     assert.equal(await locked.count(), 7);
     assert.equal(await cardLink.getAttribute("href"), classroom);
-    assert.equal(await directoryLink.getAttribute("href"), classroom);
-    assert.equal(await directoryCTA.isVisible(), false);
+    assert.equal(await floatingLink.getAttribute("href"), classroom);
+    assert.equal(await floatingCTA.isVisible(), false);
     await page.getByRole("button", { name: "只使用必要 Cookie" }).click();
     assert.equal(gaScriptRequests, 0);
     await screenshot(page, `after-${name}.png`, { fullPage: true });
@@ -84,55 +84,62 @@ try {
     }
 
     if (mobile) {
-      const placeDirectoryBottom = (distanceFromEdge) => nav.evaluate((element, distanceFromEdge) => {
+      const bringDirectoryTo = (ratio) => nav.evaluate((element, ratio) => {
         const { bottom } = element.getBoundingClientRect();
-        window.scrollTo({ top: window.scrollY + bottom - window.innerHeight + distanceFromEdge, behavior: "instant" });
-      }, distanceFromEdge);
-      const waitForDirectoryCTA = (visible) => page.waitForFunction((visible) => {
-        const element = document.querySelector("[data-reader-preview-directory-cta]");
+        window.scrollTo({ top: window.scrollY + bottom - window.innerHeight * ratio, behavior: "instant" });
+      }, ratio);
+      const waitForFloatingCTA = (visible) => page.waitForFunction((visible) => {
+        const element = document.querySelector("[data-reader-preview-floating-cta]");
         return element.hasAttribute("data-visible") === visible
           && getComputedStyle(element).opacity === (visible ? "1" : "0");
       }, visible);
 
-      await placeDirectoryBottom(-20);
-      await waitForDirectoryCTA(false);
-      await placeDirectoryBottom(12);
-      await waitForDirectoryCTA(true);
-      assert.equal(await directoryCTA.evaluate((element) => getComputedStyle(element).position), "static");
-      assert.equal(await directoryCTA.evaluate((element) => getComputedStyle(element).transitionDuration === "0s"), reducedMotion);
+      await bringDirectoryTo(1.03);
+      await waitForFloatingCTA(false);
+      await bringDirectoryTo(0.98);
+      await waitForFloatingCTA(true);
+      assert.equal(await floatingCTA.evaluate((element) => getComputedStyle(element).position), "fixed");
+      assert.equal(await floatingCTA.evaluate((element) => getComputedStyle(element).transitionDuration === "0s"), reducedMotion);
 
       const directoryBox = await nav.boundingBox();
-      const ctaBox = await directoryCTA.boundingBox();
+      const floatingBox = await floatingCTA.boundingBox();
+      const mainBox = await cardLink.boundingBox();
+      const cookiesBox = await page.locator("[data-analytics-preferences]").boundingBox();
+      assert.ok(directoryBox && floatingBox && mainBox && cookiesBox);
       const artworkBox = await stage.boundingBox();
-      assert.ok(directoryBox && ctaBox && artworkBox);
-      assert.ok(Math.abs(ctaBox.y - directoryBox.y - directoryBox.height - 8) < 1, "the CTA is anchored below the directory");
-      assert.ok(ctaBox.y < height, "the CTA starts entering as the directory bottom reaches the viewport");
-      assert.ok(artworkBox.y + artworkBox.height < ctaBox.y, "the CTA clears the image");
-      await placeDirectoryBottom(160);
-      await screenshot(page, `directory-cta-${name}.png`);
+      assert.ok(artworkBox && artworkBox.y + artworkBox.height < floatingBox.y, "the floating CTA clears the image");
+      assert.ok(directoryBox.y + directoryBox.height > height - 24, "the floating CTA appears as the directory bottom enters the viewport");
+      await bringDirectoryTo(0.7);
+      await waitForFloatingCTA(true);
+      const scrolledBox = await floatingCTA.boundingBox();
+      assert.ok(scrolledBox && Math.abs(scrolledBox.y - floatingBox.y) < 1, "the CTA stays fixed as the directory scrolls");
+      assert.ok(mainBox.y - floatingBox.y >= 120, "the CTA has room to stay visible while scrolling");
+      assert.ok(floatingBox.y + floatingBox.height <= cookiesBox.y, "the floating CTA clears Cookie Settings");
+      await screenshot(page, `floating-cta-${name}.png`);
 
       if (name === "mobile-wide") {
         await page.locator("[data-analytics-preferences]").click();
-        await waitForDirectoryCTA(false);
+        await waitForFloatingCTA(false);
         await page.getByRole("button", { name: "只使用必要 Cookie" }).click();
-        await waitForDirectoryCTA(true);
+        await waitForFloatingCTA(true);
       }
 
       await cardLink.evaluate((element) => {
+        const floating = document.querySelector("[data-reader-preview-floating-cta]");
         const { top } = element.getBoundingClientRect();
-        window.scrollTo({ top: window.scrollY + top - window.innerHeight + 20, behavior: "instant" });
+        window.scrollTo({ top: window.scrollY + top - floating.offsetTop + 16, behavior: "instant" });
       });
-      await waitForDirectoryCTA(false);
-      assert.equal(await directoryCTA.evaluate((element) => element.inert), true);
+      await waitForFloatingCTA(false);
+      assert.equal(await floatingCTA.evaluate((element) => element.inert), true);
 
-      await placeDirectoryBottom(12);
-      await waitForDirectoryCTA(true);
-      await placeDirectoryBottom(-20);
-      await waitForDirectoryCTA(false);
+      await bringDirectoryTo(0.98);
+      await waitForFloatingCTA(true);
+      await bringDirectoryTo(1.03);
+      await waitForFloatingCTA(false);
 
-      await placeDirectoryBottom(160);
-      await waitForDirectoryCTA(true);
-      const [popup] = await Promise.all([page.waitForEvent("popup"), directoryLink.click()]);
+      await bringDirectoryTo(0.98);
+      await waitForFloatingCTA(true);
+      const [popup] = await Promise.all([page.waitForEvent("popup"), floatingLink.click()]);
       await popup.waitForURL(classroom);
       await popup.close();
     }
@@ -142,7 +149,7 @@ try {
       await page.evaluate(() => window.BuildScopeAnalytics.setConsent("granted"));
       await page.waitForFunction(() => window.__BUILDSCOPE_ANALYTICS_ENABLED__);
       if (mobile) {
-        const [popup] = await Promise.all([page.waitForEvent("popup"), directoryLink.click()]);
+        const [popup] = await Promise.all([page.waitForEvent("popup"), floatingLink.click()]);
         await popup.waitForURL(classroom);
         await popup.close();
       }
@@ -193,7 +200,7 @@ try {
     assert.equal(new URL(page.url()).hash, "#reader-learning-lab");
     assert.equal(await card.evaluate((element) => element === document.activeElement), true);
     if (mobile) {
-      await page.waitForFunction(() => document.querySelector("[data-reader-preview-directory-cta]").inert);
+      await page.waitForFunction(() => document.querySelector("[data-reader-preview-floating-cta]").inert);
     }
     assert.equal(await viewportsFit(), true);
     assert.equal(await card.locator('a[href$=".pdf"]').count(), 0);
