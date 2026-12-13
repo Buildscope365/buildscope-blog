@@ -1,6 +1,7 @@
 export interface ReaderMemberPreviewConfig {
   slug: string;
   publicPages: readonly number[];
+  originalPages?: readonly number[];
   classroomSlidesVerified: boolean;
   courseName: string;
   courseSummary: string;
@@ -17,7 +18,8 @@ export const readerMemberPreview: ReaderMemberPreviewConfig = {
 
 const fireServicesPreview: ReaderMemberPreviewConfig = {
   slug: "fire-services",
-  publicPages: [1],
+  publicPages: [1, 2],
+  originalPages: [1, 7],
   classroomSlidesVerified: false,
   courseName: "Fire Services",
   courseSummary: "由煙霧探測、火警警報到消防泵同排煙，睇清各個設備嘅觸發條件，以及點樣用聯動表核對系統反應。",

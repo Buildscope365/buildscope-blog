@@ -11,6 +11,7 @@ interface Props {
 
 const { reader, config } = Astro.props;
 const { publicPages, classroomSlidesVerified } = config;
+const originalPages = config.originalPages ?? publicPages;
 const total = reader.slides.length;
 const slides = publicPages.map((page) => ({ ...reader.slides[page - 1], width: 1229, height: 1536 }));
 ---
@@ -22,7 +23,7 @@ const slides = publicPages.map((page) => ({ ...reader.slides[page - 1], width: 1
   data-content-category={reader.category}
   data-total-slides={total}
   aria-label="公開工程圖解">
-  <CarouselViewer slides={slides} title={reader.title} publicPreview={{ pages: publicPages, total, verified: classroomSlidesVerified }} />
+  <CarouselViewer slides={slides} title={reader.title} publicPreview={{ pages: originalPages, total, verified: classroomSlidesVerified }} />
 
   <div class="navigator" data-preview-navigator>
     <div class="navigator-heading">
@@ -32,9 +33,9 @@ const slides = publicPages.map((page) => ({ ...reader.slides[page - 1], width: 1
     <nav aria-label="原圖頁碼">
       <ol>
         {reader.slides.map((_, index) => {
-          const page = index + 1;
+          const previewIndex = publicPages.indexOf(index + 1);
+          const page = previewIndex >= 0 ? originalPages[previewIndex] : index + 1;
           const label = String(page).padStart(2, "0");
-          const previewIndex = publicPages.indexOf(page);
           return <li>{previewIndex >= 0
             ? <button type="button" data-preview-index={previewIndex} data-original-page={page} aria-current={previewIndex === 0 ? "true" : undefined} aria-label={`原圖第 ${label} 頁，公開預覽`}>{label}</button>
             : <a href="#reader-learning-lab" data-locked-page={page} aria-label={`原圖第 ${label} 頁，鎖定。前往 BuildScope Learning Lab 課程介紹`}>
