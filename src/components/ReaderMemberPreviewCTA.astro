@@ -31,7 +31,7 @@ const { classroomSlidesVerified: slidesVerified, publicPages, courseName, course
     <p>{slidesVerified ? "完整9張工程圖解" : courseName}</p>
     <p>{slidesVerified ? "尚有7張會員專屬圖解" : "BuildScope Learning Lab"}</p>
   </div>
-  <a class="action" href={url} target="_blank" rel="noopener noreferrer" data-reader-preview-cta="directory">繼續閱讀 <span aria-hidden="true">→</span></a>
+  <a class="action" href={url} target="_blank" rel="noopener noreferrer" data-reader-preview-cta="directory">{config.floatingActionLabel ?? "繼續閱讀"} <span aria-hidden="true">→</span></a>
 </aside>}
 
 <style>
