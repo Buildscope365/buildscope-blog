@@ -12,6 +12,9 @@ slides:
   - src: /images/readers/fire-services/01.webp
     label: "火警時究竟邊樣嘢先郁？"
     alt: "1/9 大廈剖面標示煙霧探測器、火警控制盤、灑水頭、消防泵、排煙風機、空調機組、升降機及樓梯間加壓系統。"
+  - src: /images/readers/fire-services/07.webp
+    label: "C&E Matrix 係乜？點決定邊樣會郁？"
+    alt: "7/9 用商業大廈簡化示例說明消防聯動表點樣配對觸發條件、控制邏輯同設備動作，並列出開工、綜合測試同交收嘅核對重點。"
 discussionQuestion: "如果某區探測器發出火警訊號，點樣用消防聯動表核對相關設備嘅反應？"
 courseTitle: "Fire Services｜火警時究竟邊樣嘢先郁？"
 isProCourseAvailable: true
