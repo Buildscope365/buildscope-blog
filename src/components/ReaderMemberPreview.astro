@@ -16,6 +16,7 @@ const directoryPages = config.directoryPageCount
   ? Array.from({ length: config.directoryPageCount }, (_, index) => index + 1)
   : reader.slides.map((_, index) => originalPages[publicPages.indexOf(index + 1)] ?? index + 1);
 const total = reader.slides.length;
+const allPagesPublic = publicPages.length === directoryPages.length;
 const slides = publicPages.map((page) => ({ ...reader.slides[page - 1], width: 1229, height: 1536 }));
 ---
 
@@ -26,7 +27,7 @@ const slides = publicPages.map((page) => ({ ...reader.slides[page - 1], width: 1
   data-content-category={reader.category}
   data-total-slides={total}
   aria-label="公開工程圖解">
-  <CarouselViewer slides={slides} title={reader.title} publicPreview={{ pages: originalPages, total, verified: classroomSlidesVerified }} />
+  <CarouselViewer slides={slides} title={reader.title} publicPreview={allPagesPublic ? undefined : { pages: originalPages, total, verified: classroomSlidesVerified }} />
 
   <div class="navigator" data-preview-navigator>
     <div class="navigator-heading">
@@ -39,7 +40,7 @@ const slides = publicPages.map((page) => ({ ...reader.slides[page - 1], width: 1
           const previewIndex = originalPages.indexOf(page);
           const label = String(page).padStart(2, "0");
           return <li>{previewIndex >= 0
-            ? <button type="button" data-preview-index={previewIndex} data-original-page={page} aria-current={previewIndex === 0 ? "true" : undefined} aria-label={`原圖第 ${label} 頁，公開預覽`}>{label}</button>
+            ? <button type="button" data-preview-index={previewIndex} data-original-page={page} aria-current={previewIndex === 0 ? "true" : undefined} aria-label={`原圖第 ${label} 頁，${allPagesPublic ? "公開閱讀" : "公開預覽"}`}>{label}</button>
             : <a href="#reader-learning-lab" data-locked-page={page} aria-label={`原圖第 ${label} 頁，鎖定。前往 BuildScope Learning Lab 課程介紹`}>
                 {label}
                 <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -50,9 +51,9 @@ const slides = publicPages.map((page) => ({ ...reader.slides[page - 1], width: 1
         })}
       </ol>
     </nav>
-    <p>你現正閱讀{slides.length}張公開工程圖解{classroomSlidesVerified
+    {!allPagesPublic && <p>你現正閱讀{slides.length}張公開工程圖解{classroomSlidesVerified
       ? `，其餘${total - slides.length}張圖解可於 BuildScope Learning Lab 繼續閱讀。`
-      : `。可於 BuildScope Learning Lab 繼續學習 ${config.courseName} 專題。`}</p>
+      : `。可於 BuildScope Learning Lab 繼續學習 ${config.courseName} 專題。`}</p>}
   </div>
 
   {reader.skoolCourseUrl && <ReaderMemberPreviewCTA url={reader.skoolCourseUrl} config={config} placement="directory" />}
