@@ -42,4 +42,18 @@ const hospitalProjectDeliveryPreview: ReaderMemberPreviewConfig = {
   courseSummary: "由系統調試、綜合測試到臨床啟用，用六節課同交付檢查清單梳理工程、合約同營運團隊嘅交付工作。",
 };
 
-export const readerMemberPreviews = [readerMemberPreview, fireServicesPreview, hospitalProjectDeliveryPreview];
+const publicWorksGazettalPreview: ReaderMemberPreviewConfig = {
+  slug: "hk-public-works-gazettal-to-commencement",
+  publicPages: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  directoryPageCount: 9,
+  classroomSlidesVerified: false,
+  courseName: "公共工程由刊憲到開工",
+  courseSummary: "",
+};
+
+export const readerMemberPreviews = [
+  readerMemberPreview,
+  fireServicesPreview,
+  hospitalProjectDeliveryPreview,
+  publicWorksGazettalPreview,
+];
