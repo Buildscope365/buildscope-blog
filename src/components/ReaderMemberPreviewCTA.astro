@@ -26,7 +26,7 @@ const { classroomSlidesVerified: slidesVerified, publicPages, courseName, course
   <a class="action" href={url} target="_blank" rel="noopener noreferrer" data-reader-preview-cta="card">
     {slidesVerified ? "解鎖完整9張工程圖解" : `前往 ${courseName} 課程`} <span aria-hidden="true">→</span>
   </a>
-</aside> : <aside class="floating-cta" data-reader-preview-floating-cta inert aria-label="繼續學習">
+</aside> : <aside class="floating-cta" data-reader-preview-floating-cta data-desktop-cta={config.desktopFloatingCTA ? "" : undefined} inert aria-label="繼續學習">
   <div>
     <p>{slidesVerified ? "完整9張工程圖解" : courseName}</p>
     <p>{slidesVerified ? "尚有7張會員專屬圖解" : "BuildScope Learning Lab"}</p>
@@ -45,12 +45,20 @@ const { classroomSlidesVerified: slidesVerified, publicPages, courseName, course
   .learning-lab .tagline { margin-bottom: 1rem; }
   .action { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: .55rem .85rem; border-radius: 8px; background: #ffcc00; color: #10243b; font-weight: 900; text-align: center; }
   .action:hover, .action:focus-visible { background: #ffe17a; }
-  .floating-cta { display: none; }
+  .floating-cta {
+    display: none;
+    position: fixed;
+    z-index: 20;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 240ms ease, transform 240ms ease, visibility 0s linear 240ms;
+  }
+  .floating-cta[data-visible] { visibility: visible; opacity: 1; transform: translateY(0); transition-duration: 420ms, 420ms, 0s; transition-delay: 0s; }
+  .floating-cta .action { white-space: nowrap; font-size: .8rem; }
   @media (max-width: 767px) {
     .learning-lab .action { width: 100%; }
     .floating-cta {
-      position: fixed;
-      z-index: 20;
       inset: auto .875rem calc(3.75rem + env(safe-area-inset-bottom)) .875rem;
       display: flex;
       align-items: center;
@@ -62,15 +70,18 @@ const { classroomSlidesVerified: slidesVerified, publicPages, courseName, course
       background: #10243b;
       color: white;
       box-shadow: 0 6px 24px #10243b44;
-      visibility: hidden;
-      opacity: 0;
-      transform: translateY(40px);
-      transition: opacity 240ms ease, transform 240ms ease, visibility 0s linear 240ms;
     }
-    .floating-cta[data-visible] { visibility: visible; opacity: 1; transform: translateY(0); transition-duration: 420ms, 420ms, 0s; transition-delay: 0s; }
     .floating-cta p { margin: 0; color: #fff; font-size: .72rem; }
     .floating-cta p:first-child { color: #ffcc00; font-size: .8rem; font-weight: 900; }
-    .floating-cta .action { white-space: nowrap; font-size: .8rem; }
+  }
+  @media (width > 767px) {
+    .floating-cta[data-desktop-cta] {
+      display: block;
+      right: max(.875rem, calc((100% - 46rem) / 2));
+      bottom: 1.5rem;
+    }
+    .floating-cta > div { display: none; }
+    .floating-cta .action { box-shadow: 0 6px 24px #10243b44; }
   }
   @media (prefers-reduced-motion: reduce) {
     .floating-cta, .floating-cta[data-visible] { transition: none; }
@@ -89,16 +100,19 @@ const { classroomSlidesVerified: slidesVerified, publicPages, courseName, course
 
   if (floatingCTA && directory && mainLink && article) {
     const mobile = window.matchMedia("(max-width: 767px)");
+    const desktopEnabled = floatingCTA.hasAttribute("data-desktop-cta");
     let frame = 0;
 
     const updateVisibility = () => {
       frame = 0;
       const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
       const viewportTop = window.visualViewport?.offsetTop ?? 0;
-      const show = mobile.matches
+      const viewportBottom = viewportTop + viewportHeight;
+      const handoff = mobile.matches ? floatingCTA.offsetTop : viewportBottom;
+      const show = (mobile.matches || desktopEnabled)
         && cookieBanner?.hidden !== false
-        && directory.getBoundingClientRect().bottom <= viewportTop + viewportHeight
-        && mainLink.getBoundingClientRect().top > floatingCTA.offsetTop;
+        && directory.getBoundingClientRect().bottom <= viewportBottom
+        && mainLink.getBoundingClientRect().top > handoff;
 
       floatingCTA.toggleAttribute("data-visible", show);
       floatingCTA.inert = !show;

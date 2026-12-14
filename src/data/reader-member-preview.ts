@@ -7,6 +7,7 @@ export interface ReaderMemberPreviewConfig {
   courseName: string;
   courseSummary: string;
   floatingActionLabel?: string;
+  desktopFloatingCTA?: boolean;
 }
 
 export const readerMemberPreview: ReaderMemberPreviewConfig = {
@@ -37,6 +38,7 @@ const hospitalProjectDeliveryPreview: ReaderMemberPreviewConfig = {
   classroomSlidesVerified: false,
   courseName: "醫院工程交付",
   floatingActionLabel: "完整9頁PDF圖解",
+  desktopFloatingCTA: true,
   courseSummary: "由系統調試、綜合測試到臨床啟用，用六節課同交付檢查清單梳理工程、合約同營運團隊嘅交付工作。",
 };
 
