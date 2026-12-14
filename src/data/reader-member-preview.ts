@@ -29,4 +29,15 @@ const fireServicesPreview: ReaderMemberPreviewConfig = {
   courseSummary: "由煙霧探測、火警警報到消防泵同排煙，睇清各個設備嘅觸發條件，以及點樣用聯動表核對系統反應。",
 };
 
-export const readerMemberPreviews = [readerMemberPreview, fireServicesPreview];
+const hospitalProjectDeliveryPreview: ReaderMemberPreviewConfig = {
+  slug: "hospital-project-delivery",
+  publicPages: [1, 2],
+  originalPages: [1, 7],
+  directoryPageCount: 9,
+  classroomSlidesVerified: false,
+  courseName: "醫院工程交付",
+  floatingActionLabel: "完整9頁PDF圖解",
+  courseSummary: "由系統調試、綜合測試到臨床啟用，用六節課同交付檢查清單梳理工程、合約同營運團隊嘅交付工作。",
+};
+
+export const readerMemberPreviews = [readerMemberPreview, fireServicesPreview, hospitalProjectDeliveryPreview];
