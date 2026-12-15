@@ -51,9 +51,19 @@ const publicWorksGazettalPreview: ReaderMemberPreviewConfig = {
   courseSummary: "",
 };
 
+const tcpSiteSupervisionPreview: ReaderMemberPreviewConfig = {
+  slug: "tcp-site-supervision",
+  publicPages: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  directoryPageCount: 9,
+  classroomSlidesVerified: false,
+  courseName: "TCP 地盤監督責任",
+  courseSummary: "",
+};
+
 export const readerMemberPreviews = [
   readerMemberPreview,
   fireServicesPreview,
   hospitalProjectDeliveryPreview,
   publicWorksGazettalPreview,
+  tcpSiteSupervisionPreview,
 ];
