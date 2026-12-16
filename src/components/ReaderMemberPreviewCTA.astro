@@ -7,24 +7,28 @@ interface Props {
   placement?: "card" | "directory";
 }
 const { url, config, placement = "card" } = Astro.props;
-const { classroomSlidesVerified: slidesVerified, publicPages, courseName, courseSummary } = config;
+const { classroomSlidesVerified: slidesVerified, publicPages, courseName, courseSummary, courseCard } = config;
+const cardActionLabel = courseCard?.actionLabel
+  ?? (slidesVerified ? "解鎖完整9張工程圖解" : `前往 ${courseName} 課程`);
 ---
 
 {placement === "card" ? <aside id="reader-learning-lab" class="learning-lab" aria-labelledby="reader-learning-heading" tabindex="-1">
   <p class="brand">BuildScope Learning Lab</p>
-  <h2 id="reader-learning-heading">由睇明白，到真正識應用。</h2>
-  <p>你現正閱讀{publicPages.length}張公開工程圖解。</p>
-  <p>{slidesVerified
+  <h2 id="reader-learning-heading">{courseCard?.heading ?? "由睇明白，到真正識應用。"}</h2>
+  {!courseCard && <p>你現正閱讀{publicPages.length}張公開工程圖解。</p>}
+  <p>{slidesVerified && !courseCard
     ? "完整9張工程圖解及延伸學習內容，已於 BuildScope Learning Lab 提供，助你由理解工程概念，進一步掌握實務應用。"
     : courseSummary}</p>
   <ul>
-    {slidesVerified && <li>完整9張工程圖解</li>}
-    <li>Micro Course 專題學習</li>
-    <li>工程實務及延伸知識</li>
+    {courseCard ? courseCard.items.map((item) => <li>{item}</li>) : <>
+      {slidesVerified && <li>完整9張工程圖解</li>}
+      <li>Micro Course 專題學習</li>
+      <li>工程實務及延伸知識</li>
+    </>}
   </ul>
-  <p class="brand tagline">READ · LEARN · APPLY</p>
+  {!courseCard && <p class="brand tagline">READ · LEARN · APPLY</p>}
   <a class="action" href={url} target="_blank" rel="noopener noreferrer" data-reader-preview-cta="card">
-    {slidesVerified ? "解鎖完整9張工程圖解" : `前往 ${courseName} 課程`} <span aria-hidden="true">→</span>
+    {cardActionLabel} <span aria-hidden="true">→</span>
   </a>
 </aside> : <aside class="floating-cta" data-reader-preview-floating-cta data-desktop-cta={config.desktopFloatingCTA ? "" : undefined} inert aria-label="繼續學習">
   <div>

@@ -6,6 +6,11 @@ export interface ReaderMemberPreviewConfig {
   classroomSlidesVerified: boolean;
   courseName: string;
   courseSummary: string;
+  courseCard?: {
+    heading: string;
+    items: readonly string[];
+    actionLabel: string;
+  };
   floatingActionLabel?: string;
   desktopFloatingCTA?: boolean;
 }
@@ -68,7 +73,17 @@ const defectsLiabilityPeriodPreview: ReaderMemberPreviewConfig = {
   classroomSlidesVerified: true,
   courseName: "Defects Liability Period",
   floatingActionLabel: "完整9頁PDF圖解",
-  courseSummary: "由收到 Defect Notice、調查成因到修復同覆檢，用六節課掌握執漏流程，並用費用分配計算器同 10-Point Checklist 練習判斷責任。",
+  courseSummary: "由收到 Defect Notice 到安排修復同覆檢，學點樣查清缺陷成因、判斷責任同分配費用。",
+  courseCard: {
+    heading: "DLP 執漏實務課程",
+    items: [
+      "課程影片講解",
+      "互動執漏費用分配計算器",
+      "互動執漏管理清單（10 項）",
+      "互動知識測驗",
+    ],
+    actionLabel: "前往 DLP 課程",
+  },
 };
 
 export const readerMemberPreviews = [
