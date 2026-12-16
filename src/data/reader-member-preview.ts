@@ -60,10 +60,22 @@ const tcpSiteSupervisionPreview: ReaderMemberPreviewConfig = {
   courseSummary: "",
 };
 
+const defectsLiabilityPeriodPreview: ReaderMemberPreviewConfig = {
+  slug: "defects-liability-period",
+  publicPages: [1, 2],
+  originalPages: [1, 7],
+  directoryPageCount: 9,
+  classroomSlidesVerified: true,
+  courseName: "Defects Liability Period",
+  floatingActionLabel: "完整9頁PDF圖解",
+  courseSummary: "由收到 Defect Notice、調查成因到修復同覆檢，用六節課掌握執漏流程，並用費用分配計算器同 10-Point Checklist 練習判斷責任。",
+};
+
 export const readerMemberPreviews = [
   readerMemberPreview,
   fireServicesPreview,
   hospitalProjectDeliveryPreview,
   publicWorksGazettalPreview,
   tcpSiteSupervisionPreview,
+  defectsLiabilityPeriodPreview,
 ];
