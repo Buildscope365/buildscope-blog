@@ -15,7 +15,7 @@ const originalPages = config.originalPages ?? publicPages;
 const directoryPages = config.directoryPageCount
   ? Array.from({ length: config.directoryPageCount }, (_, index) => index + 1)
   : reader.slides.map((_, index) => originalPages[publicPages.indexOf(index + 1)] ?? index + 1);
-const total = reader.slides.length;
+const total = classroomSlidesVerified ? directoryPages.length : reader.slides.length;
 const allPagesPublic = publicPages.length === directoryPages.length;
 const slides = publicPages.map((page) => ({ ...reader.slides[page - 1], width: 1229, height: 1536 }));
 ---
