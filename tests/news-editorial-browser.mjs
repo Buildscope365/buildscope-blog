@@ -13,6 +13,7 @@ const route6Course = "https://www.skool.com/buildscope-learning-lab-1916/classro
 const course = "https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=82444e71edc94dbc8b22b61322fd5483";
 const wsdSlug = "2026-12-07-wsd-e-application-approval-delay";
 const wsdCourse = "https://www.skool.com/buildscope-learning-lab-1916/classroom/6711707a?md=c4c255a5c00d4b8d9f02c08e9e3ecccf";
+const deepxSlug = "2026-12-18-hitachi-deepx-autonomous-construction";
 const browser = await chromium.launch({ executablePath: process.env.NEWS_CHROMIUM || undefined });
 if (shots) await mkdir(shots, { recursive: true });
 
@@ -336,6 +337,31 @@ try {
     await capture(cover, "learning-preview");
     await capture(chargingCTA, "learning-preview-cta");
     await capture(chargingFollowup, "learning-material-followup");
+
+    await page.goto(`${base}/news/${deepxSlug}/`);
+    const deepx = page.locator("[data-news-page=article]");
+    const deepxPreview = deepx.locator("#news-cover");
+    const deepxPages = deepxPreview.getByRole("list", { name: "工程圖解頁面" });
+    assert.equal(await deepxPreview.getByRole("heading", { name: "工程圖解｜公開預覽" }).count(), 1);
+    assert.equal(await deepxPreview.getByText("02/09", { exact: true }).count(), 1);
+    assert.equal(await deepxPages.getByRole("listitem").count(), 9);
+    assert.match(await deepxPages.locator('[aria-current="page"]').textContent(), /02.*公開預覽/s);
+    assert.equal(await deepxPages.getByText("暫未公開", { exact: true }).count(), 8);
+    assert.equal(await deepxPages.locator("img, a, button").count(), 0);
+    assert.equal(await deepx.locator("img").count(), 1);
+    await deepxPreview.getByRole("img").evaluate((img) => img.decode());
+    const deepxCheck = deepx.getByRole("region", { name: /Knowledge Check/ });
+    assert.equal(await deepxCheck.locator("details").count(), 3);
+    assert.equal(await deepxCheck.locator("+ [data-news-knowledge-cta] a").getAttribute("href"), "https://www.skool.com/buildscope-learning-lab-1916");
+    assert.equal(await deepx.locator("a[data-destination-type=learning_lab]").count(), 1);
+    assert.equal(await deepx.locator("[data-news-material-followup], [data-sticky-learning], a[data-destination-type=classroom]").count(), 0);
+    assert.equal(await deepx.getByRole("region", { name: "教材展示" }).count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    for (const asset of ["01.webp", "03.webp", "09.webp", "complete.pdf"]) {
+      assert.equal((await page.request.get(`${base}/images/news/${deepxSlug}/${asset}`)).status(), 404);
+    }
+    await capture(deepxPreview, "deepx-public-preview");
+
     assert.deepEqual(browserErrors, []);
     await context.close();
     console.log(`Editorial v1.1 ${name} PASS`);
