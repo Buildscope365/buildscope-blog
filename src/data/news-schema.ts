@@ -101,8 +101,8 @@ const release = z.object({
   classroom: classroom.optional(),
   relatedResources: z.array(z.enum(Object.keys(resourceLinks) as [keyof typeof resourceLinks, ...(keyof typeof resourceLinks)[]])).max(4).optional(),
 }).strict().refine((value) => !value.previews || value.classroom, "Preview pages require a verified published lesson")
-  .refine((value) => value.publicPreviewPage === undefined || Boolean(value.cover && !value.previews && value.classroom?.ninePagePdfPublished),
-    "A selected public preview page requires a cover and a verified nine-page lesson")
+  .refine((value) => value.publicPreviewPage === undefined || Boolean(value.cover && !value.previews),
+    "A selected public preview page requires an approved cover without a separate preview gallery")
   .refine((value) => !value.secondPublicPreview || Boolean(
     value.cover && !value.previews && value.classroom?.ninePagePdfPublished && (value.publicPreviewPage ?? 1) === 1
   ), "A second approved preview requires page 1 and a verified nine-page lesson")

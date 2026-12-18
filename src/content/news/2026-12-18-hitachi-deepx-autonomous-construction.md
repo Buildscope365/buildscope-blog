@@ -20,6 +20,7 @@ release:
   originalTitle: Hitachi Construction Machinery Makes DeepX a Consolidated Subsidiary to Strengthen Development of Automated
     and Autonomous Construction Solutions
   publishedAt: '2026-12-18T16:46:25+08:00'
+  publicPreviewPage: 2
   cover:
     alt: 工程圖解第 02/09 頁。日立建機於 12 月 17 日公布 DeepX 自 12 月 2 日起成為附屬公司。圖為 AI 自主挖掘機概念示意。
     type: AI
@@ -43,6 +44,7 @@ release:
   learningQuestions:
   - 如果自主挖掘機因施工數據錯誤而挖錯位置，應如何查明資料來源、施工目標、控制權、監督及故障成因？
   - 如果公司計劃引入 AI 挖掘機，你認為第一步最應優先處理甚麼？
+  knowledgeCheckCtaTitle: 睇新聞，更要識應用。
   knowledgeCheck:
   - question: 自主施工與遙距操作有甚麼分別？
     answer: 遙距操作仍由人員判斷及操控；自主系統在既定任務和限制內，利用感測、規劃與控制功能因應環境調整動作。是否需要監督或其他安全措施仍取決於具體系統及現場條件。

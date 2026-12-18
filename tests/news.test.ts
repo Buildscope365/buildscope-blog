@@ -58,6 +58,18 @@ test("article assets are limited to reviewed cover and pages 01–03", () => {
   assert.throws(() => record({ sourceUrl: "http://example.com" }));
 });
 
+test("a single approved infographic page can be previewed before Classroom publication", () => {
+  const cover = { alt: "Public page 02/09", type: "AI", rights: "Approved", width: 1080, height: 1350 };
+  const preview = record({ release: { ...release, cover, publicPreviewPage: 2 } });
+  assert.equal(preview.data.release?.publicPreviewPage, 2);
+  assert.equal(preview.data.release?.classroom, undefined);
+  if (!isPublicNews(preview)) throw new Error("Fixture should be eligible");
+  assert.deepEqual(newsAssetNames(preview), ["agent-test/cover.webp"]);
+  assert.throws(() => record({ release: { ...release, publicPreviewPage: 2 } }), /approved cover/);
+  const secondPublicPreview = { alt: "Public page 02/09", width: 1080, height: 1350 };
+  assert.throws(() => record({ release: { ...release, cover, secondPublicPreview } }), /verified nine-page lesson/);
+});
+
 test("nine-page PDF confirmation requires a published lesson with a specific verified URL", () => {
   const url = classroom.url + "?md=bb070a5910a24d38958d105f1c49153a&ref=news";
   const pdfClassroom = { ...classroom, url, ninePagePdfPublished: true };
