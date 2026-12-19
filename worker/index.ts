@@ -1,4 +1,5 @@
-type OAuthEnv = Env & {
+import { handlePrivateReader, type ReaderEnv } from "./private-reader.ts";
+type OAuthEnv = Env & ReaderEnv & {
   PREVIEW_MODE?: string;
   GITHUB_OAUTH_ID?: string;
   GITHUB_OAUTH_SECRET?: string;
@@ -424,6 +425,8 @@ async function handleCallback(request: Request, env: OAuthEnv): Promise<Response
 export default {
   async fetch(request: Request, env: OAuthEnv): Promise<Response> {
     const url = new URL(request.url);
+
+    if (/^\/(members|api\/members)(\/|$)/.test(url.pathname)) return handlePrivateReader(request, env);
 
     if (env.PREVIEW_MODE === "true" && (/^\/(admin|auth|callback)(\/|$)/.test(url.pathname) || url.pathname.startsWith("/api/"))) {
       return new Response("Not available in this preview", { status: 404, headers: noStoreHeaders() });
