@@ -5,7 +5,7 @@ category: building-services
 categoryLine: FIRE SERVICES · CONTRACTOR REGISTRATION · SITE SUPERVISION
 tags: [消防工程, Fire Services, RFSIC, Qualified Person, Registered Technician, 地盤監督, QS, 分判管理]
 introduction: "分判商有牌，係咪派任何人落地盤做都冇問題？由註冊消防裝置承辦商嘅級別、圖中所述擬議個人註冊及監督安排，到 QS 同主承建商批分判時要核對嘅資料，九張圖分清公司資格、人員資格與實際履行監督責任。"
-quickTakeaway: "批消防工程分判前，先核對適用註冊級別、負責人員資格、現場監督部署及施工、檢查同測試紀錄。有簽名並唔代表所有監督工作已完成。圖中有關合資格人士獨立註冊、註冊技術人員及指明工程的內容，係按圖解所述 2026 年 12 月 18 日擬議制度整理；相關官方草案原文及最新審議進度尚待核實，唔應當作已生效法律要求。具體適用範圍、資格、監督方式及生效日期須以正式法例、附屬法例及官方指引為準。下方消防處連結只供核對現行承辦商註冊級別及申請資料，並非該草案原文。"
+quickTakeaway: "批消防工程分判前，先核對適用註冊級別、負責人員資格、現場監督部署及施工、檢查同測試紀錄。有簽名並唔代表所有監督工作已完成。根據保安局局長 2026 年 12 月 18 日在法案委員會嘅發言，政府擬修訂《消防（裝置承辦商）規例》（第95A章），引入合資格人士獨立註冊及續期進修要求，並擬設立註冊技術人員制度，就指明工程加強人員資格及現場監督安排。當日草案開始審議，圖解所述屬擬議制度，唔係已生效嘅新法例。最終適用範圍、資格、監督方式及生效日期須以正式通過嘅法例及官方指引為準。"
 publishedDate: 2026-12-21T22:47:00+08:00
 draft: false
 slides:
@@ -14,7 +14,7 @@ slides:
     alt: "1/9 消防灑水系統施工情境，提出承辦商註冊與實際施工人員資格及監督的分別。"
   - src: /images/readers/fire-services-contractor-supervision/02.webp
     label: "消防工程監管擬進一步收緊"
-    alt: "2/9 圖解所述三項擬議措施：合資格人士獨立註冊、註冊技術人員制度、指明工程現場監督。圖中日期為 2026 年 12 月 18 日，官方原文待核實。"
+    alt: "2/9 圖解所述三項擬議措施：合資格人士獨立註冊、註冊技術人員制度、指明工程現場監督。根據保安局局長 2026 年 12 月 18 日法案委員會發言，當日草案開始審議。"
   - src: /images/readers/fire-services-contractor-supervision/03.webp
     label: "公司有牌代表啲乜？"
     alt: "3/9 註冊消防裝置承辦商須符合相關註冊條件，並按註冊級別進行相應工程。公司有資格不等同每位員工具相同資格。"
@@ -37,7 +37,7 @@ slides:
     label: "公司有牌 ≠ 個人有資格 ≠ 監督已到位"
     alt: "9/9 總結企業註冊、人員資格與實際監督三個不同層面的管理重點。"
 discussionQuestion: "如果你係 QS 或 Main Contractor，批消防工程分判之前，除咗查公司註冊級別，仲會要求分判商提供邊啲人員資格、監督安排同測試紀錄？"
-sourceTitle: "香港消防處｜申請註冊成為消防裝置承辦商（現行級別及註冊資料）"
-sourceUrl: "https://www.hkfsd.gov.hk/chi/fire_protection/cert/fsi_contractors.html"
+sourceTitle: "保安局局長｜2026年消防（修訂）條例草案委員會會議開場發言（2026年12月18日）"
+sourceUrl: "https://www.info.gov.hk/gia/general/202612/18/P2026121800277.htm"
 isProCourseAvailable: false
 ---
