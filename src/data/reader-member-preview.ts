@@ -95,6 +95,15 @@ const treeProtectionProgrammePreview: ReaderMemberPreviewConfig = {
   courseSummary: "",
 };
 
+const fireServicesContractorSupervisionPreview: ReaderMemberPreviewConfig = {
+  slug: "fire-services-contractor-supervision",
+  publicPages: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  directoryPageCount: 9,
+  classroomSlidesVerified: false,
+  courseName: "消防工程監管與監督責任",
+  courseSummary: "",
+};
+
 export const readerMemberPreviews = [
   readerMemberPreview,
   fireServicesPreview,
@@ -103,4 +112,5 @@ export const readerMemberPreviews = [
   tcpSiteSupervisionPreview,
   defectsLiabilityPeriodPreview,
   treeProtectionProgrammePreview,
+  fireServicesContractorSupervisionPreview,
 ];
