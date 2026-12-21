@@ -86,6 +86,15 @@ const defectsLiabilityPeriodPreview: ReaderMemberPreviewConfig = {
   },
 };
 
+const treeProtectionProgrammePreview: ReaderMemberPreviewConfig = {
+  slug: "tree-protection-programme",
+  publicPages: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  directoryPageCount: 9,
+  classroomSlidesVerified: false,
+  courseName: "樹木保護與工期風險",
+  courseSummary: "",
+};
+
 export const readerMemberPreviews = [
   readerMemberPreview,
   fireServicesPreview,
@@ -93,4 +102,5 @@ export const readerMemberPreviews = [
   publicWorksGazettalPreview,
   tcpSiteSupervisionPreview,
   defectsLiabilityPeriodPreview,
+  treeProtectionProgrammePreview,
 ];

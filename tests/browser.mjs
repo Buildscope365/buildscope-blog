@@ -157,5 +157,66 @@ try {
     assert.deepEqual(errors, []);
     await context.close();
   }
+
+  // Tree protection Reader: all nine supplied slides are public until a topic-specific course is available.
+  for (const [name, width, height] of [["desktop", 1440, 900], ["mobile-small", 360, 800], ["mobile", 390, 844], ["mobile-tall", 412, 915], ["mobile-wide", 430, 932]]) {
+    const mobile = width < 768;
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    const response = await page.goto(`${base}/read/tree-protection-programme/`);
+    assert.equal(response.status(), 200);
+    assert.match(await page.title(), /樹.*Programme.*BuildScope Visual Reader/);
+    await page.getByRole("button", { name: "只使用必要 Cookie" }).click();
+    const carousel = page.locator("[data-carousel]");
+    const nav = page.locator("[data-preview-navigator]");
+    const stage = carousel.locator("[data-stage]");
+    const publicPages = Array.from({ length: 9 }, (_, index) => index + 1);
+    const paths = publicPages.map(n => `/images/readers/tree-protection-programme/${String(n).padStart(2, "0")}.webp`);
+    assert.deepEqual(await carousel.locator("[data-slide] img").evaluateAll(images => images.map(image => image.getAttribute("src"))), paths);
+    assert.equal(await nav.locator("[data-original-page]").count(), 9);
+    assert.equal(await nav.locator("[data-locked-page]").count(), 0);
+    assert.equal(await page.locator("[data-reader-preview-floating-cta]").count(), 0);
+    assert.equal(await page.locator('a[href*="/classroom/"]').count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+    await stage.scrollIntoViewIfNeeded();
+    if (mobile) {
+      const client = await context.newCDPSession(page);
+      const box = await stage.boundingBox();
+      const x = box.x + box.width * 0.75;
+      const y = Math.max(box.y + 20, 150);
+      await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x - 100, y }] });
+      await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await client.detach();
+    } else {
+      await carousel.getByRole("button", { name: "下一張" }).click();
+    }
+    await page.waitForFunction(() => document.querySelector("[data-carousel]").dataset.activeIndex === "1");
+    for (const [i, path] of paths.entries()) {
+      const button = nav.locator(`[data-original-page="${i + 1}"]`);
+      await button.click();
+      assert.equal(await button.getAttribute("aria-current"), "true");
+      const picture = carousel.locator('[data-slide][aria-hidden="false"] img');
+      assert.equal(await picture.getAttribute("src"), path);
+      await picture.evaluate(image => image.decode());
+      assert.equal(await picture.evaluate(image => `${image.naturalWidth}×${image.naturalHeight}`), "1229×1536");
+    }
+    await nav.getByRole("button", { name: "放大原圖" }).click();
+    const dialog = page.getByRole("dialog", { name: "放大工程圖解" });
+    assert.equal(await dialog.isVisible(), true);
+    assert.match(await dialog.locator("img").getAttribute("src"), /\/09\.webp$/);
+    await page.keyboard.press("Escape");
+    assert.equal(await dialog.isVisible(), false);
+    await nav.locator('[data-original-page="1"]').click();
+    await nav.evaluate(element => element.scrollIntoView({ block: "center" }));
+    await page.screenshot({ path: `${shots}/tree-protection-${name}.png`, fullPage: true });
+    assert.deepEqual(errors, []);
+    await page.goto(`${base}/visual-library/`);
+    assert.ok(await page.locator('a[href="/read/tree-protection-programme/"]').count());
+    console.log(`Tree protection Reader: ${name} ${width}×${height} passed.`);
+    await context.close();
+  }
   console.log(`Browser QA passed; screenshots: ${shots}`);
 } finally { await browser.close(); }
