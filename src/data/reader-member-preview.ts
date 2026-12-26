@@ -104,6 +104,15 @@ const fireServicesContractorSupervisionPreview: ReaderMemberPreviewConfig = {
   courseSummary: "",
 };
 
+const openingChangePreview: ReaderMemberPreviewConfig = {
+  slug: "opening-change",
+  publicPages: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  directoryPageCount: 9,
+  classroomSlidesVerified: false,
+  courseName: "Opening 改位與跨工種協調",
+  courseSummary: "",
+};
+
 export const readerMemberPreviews = [
   readerMemberPreview,
   fireServicesPreview,
@@ -113,4 +122,5 @@ export const readerMemberPreviews = [
   defectsLiabilityPeriodPreview,
   treeProtectionProgrammePreview,
   fireServicesContractorSupervisionPreview,
+  openingChangePreview,
 ];
