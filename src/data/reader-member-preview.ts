@@ -113,6 +113,15 @@ const openingChangePreview: ReaderMemberPreviewConfig = {
   courseSummary: "",
 };
 
+const ubwRemovalOrderPreview: ReaderMemberPreviewConfig = {
+  slug: "ubw-removal-order",
+  publicPages: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  directoryPageCount: 9,
+  classroomSlidesVerified: false,
+  courseName: "僭建物與清拆令",
+  courseSummary: "",
+};
+
 export const readerMemberPreviews = [
   readerMemberPreview,
   fireServicesPreview,
@@ -123,4 +132,5 @@ export const readerMemberPreviews = [
   treeProtectionProgrammePreview,
   fireServicesContractorSupervisionPreview,
   openingChangePreview,
+  ubwRemovalOrderPreview,
 ];
